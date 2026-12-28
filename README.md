@@ -70,4 +70,4 @@ Don't run `caelestia update` while it's installed: it would write into this repo
 Hyprland, Quickshell, matugen, cliphist, wl-clipboard, libqalculate, brightnessctl, hyprlock, hypridle, uwsm,
 grim, slurp, swappy, jq, gpu-screen-recorder, hyprpicker, wtype, polkit-gnome, gnome-keyring, trash-cli,
 and the fonts Google Sans Flex, JetBrainsMono Nerd Font and Material Symbols Rounded
-(any font works in Settings > Look). `try.sh` also expects Caelestia to be installed.
+(any font works in Settings > Look). The lock screen's day uses Anurati if it's installed (FEATURES.md, Lock screen). `try.sh` also expects Caelestia to be installed.

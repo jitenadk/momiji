@@ -236,8 +236,9 @@ It reads Hyprland live, so it is always right. To mark a key as Most used, put a
 its text in the Lua file.
 
 ## Settings (`SUPER+K`)
-Seven pages: **Look** (theme, shape, font, glass, motion, shadows, dim), **Bar** (edge, size,
+Eight pages: **Look** (theme, shape, font, glass, motion, shadows, dim), **Bar** (edge, size,
 workspaces, clock), **Widgets** (what's on each island), **Desktop** (home clock, wallpaper),
+**Lock** (the lock screen's style, theme, fonts, sizes and background, with a preview),
 **Panels** (launcher, side panel, hover cards, notifications), **System** (volume and brightness,
 idle lock, night light, focus timer, weather, battery, programs), **Keys** (the key list, and
 whether all our keys load). Every setting is also in `settings.json`: [SETTINGS.md](SETTINGS.md).
@@ -289,11 +290,18 @@ off sends the plain colours back. If a hyprsunset is already running, the shell 
 Check it by hand: `hyprctl hyprsunset temperature`.
 
 ## Lock screen (`SUPER+L`)
-The wallpaper, softly blurred, with the time, the date, the battery, what's playing (with pause and
-next), your picture if there is one at `~/.face`, and a password box. A wrong
-password shakes the box. It checks your password the same way your login does (`/etc/pam.d/login`).
+The wallpaper, softly blurred, with the day in large letters, the time, the date, the battery, your
+picture if there is one at `~/.face`, and a password box. What's playing (with pause and next) shows
+only while something plays. A wrong password shakes the box.
+
+**Change how it looks** in Settings > Lock: style (large day, large time, minimal), a theme only for
+this screen, the day's and the time's font and size, blur, and what to show. *Preview* shows it
+without locking. The day's font is Anurati, which is free for personal use only, so it isn't in this
+repo: download it, put the `.otf` in `~/.local/share/fonts` and run `fc-cache -f`. Without it the
+shell's own font is used.
+ It checks your password the same way your login does (`/etc/pam.d/login`).
 The system takes about two seconds to say no; you can type the next try meanwhile, nothing is lost.
-The eye shows what you typed, and it tells you when Caps Lock is on.
+It tells you when Caps Lock is on.
 
 **Too many wrong passwords**: most systems then refuse every password for a while, the right one
 too, on the lock screen and on every tty (Arch: 3 wrong in a row, 10 minutes; `deny` and

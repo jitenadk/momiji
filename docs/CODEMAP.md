@@ -215,7 +215,8 @@ The first comment in each file says what it is; this list is those comments.
 | `HoverCard.qml` | One glass card that follows the mouse along the bar: it glides from widget to widget instead of popping up a new tip each time. |
 | `KeysPanel.qml` | Every key Hyprland has, with what it does, under headings. Read live, so it is always right. The text comes from hypr/keybinds.lua and hypr/shellbinds.lua as "Heading · text"; a ★ (a * in the Lua file) also lists the key under "Most used" at the top. Type to search. |
 | `Lock.qml` | The lock screen. One surface per monitor; they share one password check. |
-| `LockSurface.qml` | What one monitor shows while locked: wallpaper, time and date, password box |
+| `LockSurface.qml` | What one monitor shows while locked: wallpaper, day, time, password box, music. Its settings: `Config.lock` |
+| `LockPreview.qml` | The same screen without locking (Settings > Lock > Preview) |
 | `MenuPage.qml` | A control center page: back arrow, title, on/off switch, then a list |
 | `NotificationCard.qml` | One notification: icon or picture, app, title, how long ago, text and its buttons. Click runs its main action and dismisses it. Used by the popups and the side panel. |
 | `NotificationPopups.qml` | New notifications slide in from the side and wait; hovering pauses them |
@@ -242,6 +243,8 @@ The first comment in each file says what it is; this list is those comments.
 | `InfoRow.qml` | icon label ................ value (used in hover cards and the side panel) |
 | `Island.qml` | One floating island of the bar. It holds widgets, and can stretch into a panel (open) or into a wider strip for a moment (peek, used for volume). It places itself: align = start, center or end along the bar's edge. |
 | `Keycap.qml` | One key, drawn like a keyboard key |
+| `Field.qml` | A named text box (Settings) |
+| `FontPick.qml` | Pick a font: a few to click, or type any (Settings) |
 | `Knob.qml` | An on/off switch |
 | `Label.qml` | Text in the shell's font, size and colour. Use it instead of Text. |
 | `ListRow.qml` | One entry in a menu list: icon, title, subtitle, and buttons on the right |

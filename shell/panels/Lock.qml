@@ -25,6 +25,7 @@ Scope {
     readonly property bool checking: pam.active
 
     function lock() { LockState.locked = true; }
+    function clearBox() { password = ""; }
     function submit() {
         if (!password) return;
         if (pam.active) { queued = true; return; }

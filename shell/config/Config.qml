@@ -22,6 +22,7 @@ Singleton {
     property alias sidebar: data.sidebar
     property alias launcher: data.launcher
     property alias desktop: data.desktop
+    property alias lock: data.lock
     property alias idle: data.idle
     property alias timer: data.timer
     property alias controls: data.controls
@@ -140,6 +141,19 @@ Singleton {
                 property int clockSize: 150         // pixels, the size of the digits
                 property real dim: 0                // darkens the wallpaper, 0 to 0.7
                 property bool details: true         // weather and music under the clock
+            }
+            property JsonObject lock: JsonObject {
+                property string style: "day"        // day (the day large, the time under it), time (the time large), minimal
+                property string theme: "same"       // same = the shell's colours, or a file in themes/ only for this screen
+                property string dayFont: "Anurati"  // any installed font; one that isn't gives the shell's font
+                property string timeFont: ""        // empty = the shell's font
+                property int daySize: 17            // percent of the screen's height; long days shrink to fit
+                property int timeSize: 13           // percent of the screen's height
+                property real blur: 0.7             // how blurred the wallpaper is, 0 to 1
+                property real dim: 0                // cover the wallpaper with the theme's background, 0 to 0.8
+                property bool date: true            // the date under the time
+                property bool picture: true         // your picture (~/.face) and name
+                property bool music: true           // what's playing, while something plays
             }
             property JsonObject idle: JsonObject {
                 property int lockAfter: 0           // minutes, 0 = never

@@ -1,47 +1,103 @@
 import QtQuick
 import QtQuick.Effects
 import Quickshell
+import Quickshell.Io
 import Quickshell.Widgets
 import qs.components
 import qs.config
 import qs.services
 
-// What one monitor shows while locked: wallpaper, time and date, password box
+// What one monitor shows while locked: wallpaper, day and time, password box, music, battery.
+// Its looks are in Settings > Lock (Config.lock). Settings can also show it without locking
+// (panels/LockPreview.qml), so lock is either the real one (Lock.qml) or a pretend one.
 Item {
     id: root
     required property var lock
+    readonly property var set: Config.lock
     SystemClock { id: clock; precision: SystemClock.Minutes }
 
+    // Colours: the shell's own, or a theme only for this screen (Config.lock.theme)
+    property var own: null
+    FileView {
+        path: root.set.theme === "same" ? "" : Quickshell.shellPath("themes/" + root.set.theme + ".json")
+        blockLoading: true
+        printErrors: false
+        onPathChanged: if (!path) root.own = null
+        onLoaded: { try { root.own = JSON.parse(text()); } catch (e) { root.own = null; } }
+        onLoadFailed: root.own = null
+    }
+    readonly property color bg: own?.bg ?? Theme.bg
+    readonly property color fg: own?.text ?? Theme.text
+    readonly property color subtext: own?.subtext ?? Theme.subtext
+    readonly property color accent: own?.accent ?? Theme.accent
+    readonly property color onAccent: own?.onAccent ?? Theme.onAccent
+    readonly property color error: own?.error ?? Theme.error
+    readonly property bool light: bg.hslLightness > 0.5
+
+    // A font that isn't installed falls back to the shell's
+    function font(name: string): string { return name && Qt.fontFamilies().includes(name) ? name : Config.appearance.font; }
+
     // Wallpaper, softly blurred and darkened toward the bottom. Drawn once and kept (layer):
-    // without that, the whole blur was worked out again for every key and every cursor blink,
-    // which made typing lag on a computer that had just woken up in its low-power mode.
+    // without that, the whole blur was worked out again for every key and every cursor blink.
     Item {
-    anchors.fill: parent
-    layer.enabled: true
-    Image {
-        id: paper
         anchors.fill: parent
-        source: Config.wallpaper.path ? "file://" + Config.expand(Config.wallpaper.path) : ""
-        fillMode: Image.PreserveAspectCrop
-        sourceSize: Qt.size(parent.width, 0)
-        visible: false
-    }
-    MultiEffect {
-        anchors.fill: parent
-        source: paper
-        blurEnabled: true
-        blur: 0.7
-        blurMax: 48
-        brightness: -0.12
-        saturation: 0.1
-    }
-    Rectangle {
-        anchors.fill: parent
-        gradient: Gradient {
-            GradientStop { position: 0.35; color: "transparent" }
-            GradientStop { position: 1.0; color: Qt.alpha(Theme.bg, 0.85) }
+        layer.enabled: true
+        Rectangle { anchors.fill: parent; color: root.bg }
+        Image {
+            id: paper
+            anchors.fill: parent
+            source: Config.wallpaper.path ? "file://" + Config.expand(Config.wallpaper.path) : ""
+            fillMode: Image.PreserveAspectCrop
+            sourceSize: Qt.size(root.width, 0)
+            visible: false
+        }
+        MultiEffect {
+            anchors.fill: parent
+            visible: paper.status === Image.Ready
+            source: paper
+            blurEnabled: root.set.blur > 0
+            blur: root.set.blur
+            blurMax: 48
+            brightness: root.light ? 0.08 : -0.12
+            saturation: 0.1
+        }
+        // A light theme's dark text needs a lighter picture under it
+        Rectangle { anchors.fill: parent; color: root.bg; opacity: Math.max(root.light ? 0.45 : 0, root.set.dim) }
+        Rectangle {
+            anchors.fill: parent
+            gradient: Gradient {
+                GradientStop { position: 0.35; color: "transparent" }
+                GradientStop { position: 1.0; color: Qt.alpha(root.bg, 0.85) }
+            }
         }
     }
+
+    // Large text, fitted to the screen's width, with a soft shadow. Kept until it changes.
+    component Big: Item {
+        id: big
+        property string text
+        property string family
+        property real size
+        property real spacing: 0
+        property int weight: Font.Normal
+        anchors.horizontalCenter: parent?.horizontalCenter
+        width: root.width * 0.86
+        height: words.implicitHeight
+        layer.enabled: true
+        Text {
+            id: words
+            width: parent.width
+            horizontalAlignment: Text.AlignHCenter
+            fontSizeMode: Text.HorizontalFit
+            minimumPixelSize: 20
+            text: big.text
+            color: root.fg
+            // letterSpacing also adds a gap after the last letter; the padding evens it out
+            leftPadding: big.spacing
+            font { family: big.family; pixelSize: Math.max(20, Math.round(big.size)); weight: big.weight; letterSpacing: big.spacing }
+            layer.enabled: true
+            layer.effect: MultiEffect { shadowEnabled: true; shadowBlur: 0.8; shadowOpacity: root.light ? 0.15 : 0.5 }
+        }
     }
 
     Item {
@@ -53,51 +109,57 @@ Item {
         Behavior on opacity { NumberAnimation { duration: Theme.dur(500); easing.type: Easing.OutCubic } }
         Behavior on scale { NumberAnimation { duration: Theme.dur(500); easing.type: Easing.OutCubic } }
 
-        // Time and date
+        // The styles (Config.lock.style): day = the day large, the time under it;
+        // time = the time large; minimal = a small time and nothing else but the password box
         Column {
-            anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: parent.height * 0.18 }
-            spacing: 0
-            // Its shadow is kept the same way, until the time changes
-            Item {
-                anchors.horizontalCenter: parent.horizontalCenter
-                width: time.width + 60; height: time.height
-                layer.enabled: true
-            Label {
-                id: time
-                anchors.horizontalCenter: parent.horizontalCenter
-                text: Qt.formatTime(clock.date, Config.appearance.clock24 ? "HH:mm" : "h:mm AP")
-                font.pixelSize: Math.min(180, root.height * 0.17)
-                font.weight: Font.Light
-                color: Theme.text
-                layer.enabled: true
-                layer.effect: MultiEffect { shadowEnabled: true; shadowBlur: 0.8; shadowOpacity: 0.5 }
+            readonly property string style: root.set.style
+            // Very large sizes: the whole block shrinks rather than run into your picture
+            transformOrigin: Item.Top
+            scale: Math.min(1, (entry.y - y - 24) / Math.max(1, height))
+            anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: root.height * (style === "minimal" ? 0.24 : 0.15) }
+            width: parent.width
+            spacing: root.height * 0.018
+            Big {
+                visible: parent.style === "day"
+                text: Qt.formatDate(clock.date, "dddd").toUpperCase()
+                family: root.font(root.set.dayFont)
+                size: root.height * root.set.daySize / 100
+                spacing: size * 0.08
             }
+            Big {
+                text: Qt.formatTime(clock.date, Config.appearance.clock24 ? "HH:mm" : "h:mm AP")
+                family: root.font(root.set.timeFont)
+                weight: Font.Light
+                size: root.height * root.set.timeSize / 100 * (parent.style === "time" ? 1.4 : parent.style === "minimal" ? 0.7 : 1)
             }
             Rectangle {
+                visible: root.set.date && parent.style !== "minimal"
                 anchors.horizontalCenter: parent.horizontalCenter
-                width: date.implicitWidth + 36; height: 38; radius: 19
-                color: Qt.alpha(Theme.bg, 0.55)
-                Label { id: date; anchors.centerIn: parent; text: Qt.formatDate(clock.date, "dddd, d MMMM"); font.pixelSize: Theme.fs + 3; color: Theme.accent }
+                width: date.implicitWidth + 36; height: date.implicitHeight + 18; radius: height / 2
+                color: Qt.alpha(root.bg, 0.55)
+                Label { id: date; anchors.centerIn: parent; text: Qt.formatDate(clock.date, parent.parent.style === "day" ? "d MMMM yyyy" : "dddd, d MMMM"); font.pixelSize: Theme.fs + 3; color: root.accent }
             }
         }
 
         // Password box
         Column {
+            id: entry
             anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: parent.height * 0.14 - 20 }
             spacing: 12
             // Your picture (~/.face, where other login screens look too), if there is one
             ClippingRectangle {
                 anchors.horizontalCenter: parent.horizontalCenter
-                visible: face.status === Image.Ready
+                visible: root.set.picture && face.status === Image.Ready
                 width: 84; height: 84; radius: 42
                 color: "transparent"
-                border { width: 2; color: Qt.alpha(Theme.accent, 0.8) }
+                border { width: 2; color: Qt.alpha(root.accent, 0.8) }
                 Image { id: face; anchors.fill: parent; source: "file://" + Quickshell.env("HOME") + "/.face"; sourceSize: Qt.size(168, 168); fillMode: Image.PreserveAspectCrop }
             }
             Label {
                 anchors.horizontalCenter: parent.horizontalCenter
+                visible: root.set.picture
                 text: "Hi, " + Quickshell.env("USER")
-                color: Theme.text
+                color: root.fg
                 font { pixelSize: Theme.fs + 4; weight: Font.DemiBold }
             }
             Rectangle {
@@ -105,8 +167,8 @@ Item {
                 anchors.horizontalCenter: parent.horizontalCenter
                 width: 340; height: 56
                 radius: 28
-                color: Qt.alpha(Theme.bg, 0.75)
-                border { width: 2; color: root.lock.message ? Theme.error : input.text ? Theme.accent : Qt.alpha(Theme.text, 0.15) }
+                color: Qt.alpha(root.bg, 0.75)
+                border { width: 2; color: root.lock.message ? root.error : input.text || root.lock.checking ? root.accent : Qt.alpha(root.fg, 0.15) }
                 Behavior on border.color { ColorAnimation { duration: Theme.dur(200) } }
 
                 // Shake on a wrong password
@@ -121,48 +183,44 @@ Item {
                     NumberAnimation { target: nudge; property: "x"; to: 0; duration: 60 }
                 }
 
-                Icon { id: key; x: 18; anchors.verticalCenter: parent.verticalCenter; text: root.lock.checking ? "hourglass_top" : "lock"; color: Theme.accent; filled: true }
+                Icon { id: key; x: 18; anchors.verticalCenter: parent.verticalCenter; text: "lock"; color: root.accent; filled: true }
                 TextInput {
                     id: input
-                    anchors { left: key.right; right: show.left; margins: 12; top: parent.top; bottom: parent.bottom }
+                    anchors { left: key.right; right: go.left; margins: 12; top: parent.top; bottom: parent.bottom }
                     verticalAlignment: TextInput.AlignVCenter
-                    echoMode: show.active ? TextInput.Normal : TextInput.Password
+                    echoMode: TextInput.Password
                     passwordCharacter: "●"
                     font { family: Config.appearance.font; pixelSize: Theme.fs + 3; letterSpacing: 2 }
-                    color: Theme.text
+                    color: root.fg
                     clip: true
                     focus: true         // stays on during a check, so no key is lost
                     text: root.lock.password
                     onTextEdited: { root.lock.password = text; root.lock.message = ""; }
                     onAccepted: root.lock.submit()
-                    Keys.onEscapePressed: root.lock.password = ""
+                    Keys.onEscapePressed: root.lock.clearBox()
                     Keys.onPressed: e => { if (e.key === Qt.Key_CapsLock) capsSoon.restart(); e.accepted = false; }
                     Timer { id: capsSoon; interval: 120; onTriggered: root.lock.readCaps() }
                     Component.onCompleted: forceActiveFocus()
                     Label {
                         anchors.fill: parent
                         visible: !parent.text
-                        text: root.lock.checking ? "Checking…" : "Password"
-                        color: Theme.subtext
-                        font.letterSpacing: 0
+                        verticalAlignment: Text.AlignVCenter
+                        // During a check: the dots of the password being checked
+                        readonly property bool busy: root.lock.checking && root.lock.trying !== ""
+                        text: busy ? "●".repeat(root.lock.trying.length) : "Password"
+                        color: busy ? root.fg : root.subtext
+                        font { letterSpacing: busy ? 2 : 0; pixelSize: busy ? Theme.fs + 3 : Theme.fs }
                     }
                 }
-                Button {
-                    id: show
-                    anchors { right: go.left; verticalCenter: parent.verticalCenter }
-                    implicitWidth: 34; implicitHeight: 34
-                    visible: input.text.length > 0
-                    icon: active ? "visibility_off" : "visibility"
-                    base: "transparent"
-                    onClicked: { active = !active; input.forceActiveFocus(); }
-                }
-                Button {
+                Rectangle {
                     id: go
+                    readonly property bool on: input.text.length > 0 || root.lock.checking
                     anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
-                    implicitWidth: 40; implicitHeight: 40
-                    icon: root.lock.queued ? "hourglass_top" : "arrow_forward"
-                    active: input.text.length > 0
-                    onClicked: root.lock.submit()
+                    width: 40; height: 40; radius: 20
+                    color: on ? root.accent : over.containsMouse ? Qt.alpha(root.fg, 0.1) : "transparent"
+                    Behavior on color { ColorAnimation { duration: Theme.dur(150) } }
+                    Icon { anchors.centerIn: parent; text: root.lock.checking ? "hourglass_top" : "arrow_forward"; color: go.on ? root.onAccent : root.fg; filled: go.on }
+                    MouseArea { id: over; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.lock.submit() }
                 }
             }
             Label {
@@ -171,23 +229,35 @@ Item {
                 wrapMode: Text.Wrap
                 horizontalAlignment: Text.AlignHCenter
                 text: root.lock.message || (root.lock.capsLock ? "Caps Lock is on" : "")
-                color: root.lock.message ? Theme.error : Theme.accent
+                color: root.lock.message ? root.error : root.accent
             }
         }
 
-        // What's playing, bottom left, with its buttons
+        // What's playing, bottom left. Hidden while nothing plays, unless you paused it right here
         Row {
-            visible: Player.active !== null
+            id: music
+            property bool pausedHere: false
+            readonly property bool playing: Player.active?.isPlaying ?? false
+            readonly property bool on: root.set.music && Player.active !== null && (playing || pausedHere)
+            onPlayingChanged: if (playing) pausedHere = false
+            opacity: on ? 1 : 0
+            visible: opacity > 0
+            Behavior on opacity { NumberAnimation { duration: Theme.dur(250) } }
             anchors { left: parent.left; bottom: parent.bottom; margins: 28 }
             spacing: 12
             Cover { width: 52; height: 52; source: Player.active?.trackArtUrl ?? "" }
             Column {
                 anchors.verticalCenter: parent.verticalCenter
-                Label { width: Math.min(implicitWidth, 260); text: Player.title; font.weight: Font.DemiBold }
-                Label { width: Math.min(implicitWidth, 260); text: Player.artist; color: Theme.subtext; font.pixelSize: Theme.fs - 1 }
+                Label { width: Math.min(implicitWidth, 260); text: Player.title; color: root.fg; font.weight: Font.DemiBold }
+                Label { width: Math.min(implicitWidth, 260); text: Player.artist; color: root.subtext; font.pixelSize: Theme.fs - 1 }
             }
-            Button { anchors.verticalCenter: parent.verticalCenter; icon: Player.active?.isPlaying ? "pause" : "play_arrow"; implicitWidth: 38; implicitHeight: 38; base: Qt.alpha(Theme.bg, 0.5); onClicked: Player.active?.togglePlaying() }
-            Button { anchors.verticalCenter: parent.verticalCenter; icon: "skip_next"; implicitWidth: 38; implicitHeight: 38; base: Qt.alpha(Theme.bg, 0.5); onClicked: Player.active?.next() }
+            Button {
+                anchors.verticalCenter: parent.verticalCenter
+                icon: music.playing ? "pause" : "play_arrow"; tint: root.fg
+                implicitWidth: 38; implicitHeight: 38; base: Qt.alpha(root.bg, 0.5)
+                onClicked: { music.pausedHere = music.playing; Player.active?.togglePlaying(); }
+            }
+            Button { anchors.verticalCenter: parent.verticalCenter; icon: "skip_next"; tint: root.fg; implicitWidth: 38; implicitHeight: 38; base: Qt.alpha(root.bg, 0.5); onClicked: Player.active?.next() }
         }
 
         // Battery, bottom right
@@ -195,8 +265,8 @@ Item {
             visible: Battery.present
             anchors { right: parent.right; bottom: parent.bottom; margins: 28 }
             spacing: 6
-            Icon { text: Battery.charging ? "battery_charging_full" : "battery_full"; color: Theme.subtext; filled: true }
-            Label { text: Battery.percent + "%"; color: Theme.subtext }
+            Icon { text: Battery.charging ? "battery_charging_full" : "battery_full"; color: root.subtext; filled: true }
+            Label { text: Battery.percent + "%"; color: root.subtext }
         }
     }
 }

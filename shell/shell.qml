@@ -18,6 +18,7 @@ ShellRoot {
     }
     Ipc {}
     Lock {}
+    LockPreview {}
     Shortcuts {}
     Idle {}
     // Start these now, so battery warnings, recording state and the automatic power

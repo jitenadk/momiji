@@ -156,6 +156,23 @@ In the panel: Settings > Desktop
 | `dim` | `0` | Darkens the wallpaper, 0 to 0.7 |
 | `details` | `true` | Weather and music under the clock |
 
+## `lock`
+In the panel: Settings > Lock (with a preview that doesn't lock)
+
+| Setting | Default | What it does |
+|---|---|---|
+| `style` | `"day"` | Day (the day large, the time under it), time (the time large), minimal |
+| `theme` | `"same"` | Same = the shell's colours, or a file in themes/ only for this screen |
+| `dayFont` | `"Anurati"` | Any installed font; one that isn't gives the shell's font |
+| `timeFont` | `""` | Empty = the shell's font |
+| `daySize` | `17` | Percent of the screen's height; long days shrink to fit |
+| `timeSize` | `13` | Percent of the screen's height |
+| `blur` | `0.7` | How blurred the wallpaper is, 0 to 1 |
+| `dim` | `0` | Cover the wallpaper with the theme's background, 0 to 0.8 |
+| `date` | `true` | The date under the time |
+| `picture` | `true` | Your picture (~/.face) and name |
+| `music` | `true` | What's playing, while something plays |
+
 ## `idle`
 In the panel: Settings > System
 

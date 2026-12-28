@@ -10,7 +10,7 @@ import qs.services
 Item {
     id: root
     // Opens on a page by name: Panels.open("settings", "keys")
-    readonly property var pageNames: ["look", "bar", "widgets", "desktop", "panels", "system", "keys"]
+    readonly property var pageNames: ["look", "bar", "widgets", "desktop", "lock", "panels", "system", "keys"]
     property int page: Math.max(0, pageNames.indexOf(Panels.query))
     FolderListModel { id: themes; folder: Qt.resolvedUrl("../themes"); nameFilters: ["*.json"]; showDirs: false }
     FolderListModel { id: widgets; folder: Qt.resolvedUrl("../widgets"); nameFilters: ["*.qml"]; showDirs: false }
@@ -51,31 +51,6 @@ Item {
         }
         Label { text: Number(range.value.toFixed(2)); Layout.preferredWidth: 44; horizontalAlignment: Text.AlignRight; color: Theme.subtext }
     }
-    component Field: RowLayout {
-        id: field
-        property string label
-        property string value
-        property string hint
-        signal edited(string v)
-        width: parent?.width ?? 0
-        Label { text: field.label; Layout.preferredWidth: 220 }
-        Shaped {
-            Layout.fillWidth: true
-            implicitHeight: 36
-            radius: Math.min(height / 2, Theme.radius)
-            color: Theme.card
-            TextInput {
-                anchors { fill: parent; leftMargin: 14; rightMargin: 14 }
-                verticalAlignment: TextInput.AlignVCenter
-                text: field.value
-                color: Theme.text
-                font { family: Config.appearance.font; pixelSize: Theme.fs }
-                clip: true
-                onEditingFinished: if (text.trim() !== field.value) field.edited(text.trim())
-                Label { anchors.fill: parent; visible: !parent.text; text: field.hint; color: Theme.subtext }
-            }
-        }
-    }
     component Switch: RowLayout {
         id: sw
         property string label
@@ -107,7 +82,7 @@ Item {
                 width: parent.width
                 spacing: 4
                 Repeater {
-                    model: [["palette", "Look"], ["dock_to_left", "Bar"], ["widgets", "Widgets"], ["wallpaper", "Desktop"],
+                    model: [["palette", "Look"], ["dock_to_left", "Bar"], ["widgets", "Widgets"], ["wallpaper", "Desktop"], ["lock", "Lock"],
                         ["web_asset", "Panels"], ["tune", "System"], ["keyboard", "Keys"]]
                     Item {
                         id: tab
@@ -141,7 +116,7 @@ Item {
         Loader {
             id: pages
             width: parent.width
-            sourceComponent: [look, barPage, widgetPage, desktopPage, panelsPage, systemPage, keysPage][root.page]
+            sourceComponent: [look, barPage, widgetPage, desktopPage, lockPage, panelsPage, systemPage, keysPage][root.page]
             onLoaded: { flick.contentY = 0; fade.restart(); }
             NumberAnimation { id: fade; target: pages; property: "opacity"; from: 0; to: 1; duration: Theme.dur(200) }
         }
@@ -324,6 +299,45 @@ Item {
                     }
                 }
             }
+        }
+    }
+    Component {
+        id: lockPage
+        Column {
+            spacing: 12
+            Title { text: "Style" }
+            Choice { options: ["day", "time", "minimal"]; labels: ({ day: "Large day", time: "Large time", minimal: "Minimal" }); value: Config.lock.style; onPicked: v => Config.lock.style = v }
+            Row {
+                spacing: 8
+                Button { base: Theme.card; icon: "visibility"; text: "Preview"; onClicked: { Panels.close(); LockState.preview = true; } }
+                Button { base: Theme.card; icon: "lock"; text: "Lock now"; onClicked: { Panels.close(); LockState.locked = true; } }
+            }
+            Note { text: "Preview shows it without locking. Esc or a click comes back here." }
+            Title { text: "Theme" }
+            Flow {
+                width: parent.width; spacing: 6
+                Button { base: Theme.card; icon: "sync"; text: "Same as the shell"; active: Config.lock.theme === "same"; onClicked: Config.lock.theme = "same" }
+                Repeater {
+                    model: themes
+                    Button {
+                        required property string fileBaseName
+                        base: Theme.card; text: fileBaseName; active: Config.lock.theme === fileBaseName
+                        onClicked: Config.lock.theme = fileBaseName
+                    }
+                }
+            }
+            Title { text: "Fonts" }
+            FontPick { label: "Day"; value: Config.lock.dayFont; onPicked: v => Config.lock.dayFont = v }
+            FontPick { label: "Time"; value: Config.lock.timeFont; onPicked: v => Config.lock.timeFont = v }
+            Range { label: "Day size (% of the screen)"; from: 6; to: 24; value: Config.lock.daySize; onChanged: v => Config.lock.daySize = v }
+            Range { label: "Time size (% of the screen)"; from: 6; to: 24; value: Config.lock.timeSize; onChanged: v => Config.lock.timeSize = v }
+            Title { text: "Background" }
+            Range { label: "Blur"; from: 0; to: 1; step: 0.05; value: Config.lock.blur; onChanged: v => Config.lock.blur = v }
+            Range { label: "Cover with the theme's colour"; from: 0; to: 0.8; step: 0.05; value: Config.lock.dim; onChanged: v => Config.lock.dim = v }
+            Title { text: "Show" }
+            Switch { label: "The date"; on: Config.lock.date; onToggled: Config.lock.date = !Config.lock.date }
+            Switch { label: "Your picture (~/.face) and name"; on: Config.lock.picture; onToggled: Config.lock.picture = !Config.lock.picture }
+            Switch { label: "Music, while something plays"; on: Config.lock.music; onToggled: Config.lock.music = !Config.lock.music }
         }
     }
     Component {

@@ -11,6 +11,8 @@ Singleton {
         property bool locked: false
     }
     property alias locked: keep.locked
+    // Show it without locking (Settings > Lock; panels/LockPreview.qml)
+    property bool preview: false
     // The lock screen is really on screen (the compositor said so). Set by panels/Lock.qml.
     property bool secure: false
 }
