@@ -143,8 +143,8 @@ the computer   -> services/          --+                --> cards/    (hover car
 | `shell/data/emoji.tsv` | The emoji the launcher searches |
 | `foot/foot.ini` | The terminal |
 | `fish/config.fish`, `fish/functions/` | The fish shell: `ls`, short git, `update`, `reshell`, when the welcome shows |
-| `fastfetch/config.jsonc` | The welcome in a new terminal: the leaf, the computer, your next to-do |
-| `fastfetch/leaf.txt` | The leaf, drawn in coloured half blocks |
+| `terminal/hello` | The welcome in a new terminal: plays the leaf, and works out and fades in the facts |
+| `terminal/leaf.frames` | The falling leaf, drawn beforehand by `docs/make-leaf.py`: change its shape, colours or path there |
 | `starship.toml` | The prompt |
 | `shell/config/Theme.qml`, `footText` | The terminal's 16 colours |
 | `~/.config/momiji/hypr.lua`, `keys.lua`, `extra.lua` | Not in the repo: your own Hyprland values, keys and the rest |

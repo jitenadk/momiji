@@ -287,15 +287,21 @@ colours, soft to vivid" changes how strong they are. Terminals you open afterwar
 
 | What | |
 |---|---|
-| Welcome | A maple leaf, the system, how long it's awake, and how full memory, disk and battery are. Small windows stay quiet |
-| Prompt | The folder in a pill of the theme's accent, git beside it: `+2` staged, `●2` changed, `?1` new, `↑1` to push. On the right: the number of a failed command, how long a slow one took, the time |
+| Welcome | A maple leaf falls and lands, and the facts fade in beside it: system, how long it's awake, how full memory and disk are (yellow from 75%, red from 90%), battery, and your next to-do. About a second; start typing and it finishes at once, with nothing you typed lost. Small windows stay quiet. `momiji hello` plays it again |
+| Prompt | The folder in a pill of the theme's accent, git beside it: `+2` staged, `●2` changed, `?1` new, `↑1` to push. On the right: the number of a failed command, how long a slow one took, the time. Once a command runs, its prompt shrinks to a small grey arrow |
+| Typing | Commands blue, text green, options cyan, mistakes red, and suggestions in grey (`→` takes one) |
 | `ls` `ll` `la` `lt` | Names; with details; with hidden files; as a tree (needs eza) |
 | `gs` `gd` `ga` `gc` `gl` `gp` `gpl` `gsw` `gb` | Short git. Press space and the full command appears |
 | `z name` | Jump to a folder you use often (needs zoxide) |
 | `update` / `reshell` | Update the computer / start Momiji again |
 
-Your own aliases go in `~/.config/fish/local.fish`. To use your own prompt or welcome, replace `~/.config/starship.toml` or
-`~/.config/fastfetch` with yours: `momiji --update` leaves them alone.
+Your own aliases go in `~/.config/fish/local.fish`. To use your own prompt, replace
+`~/.config/starship.toml` with yours: `momiji --update` leaves it alone. For your own welcome, write a `fish_greeting`
+function in `local.fish`. No animation: `set -Ux MOMIJI_STILL 1`, or animation speed 0 in Settings > Look.
+
+**The 16 colours.** Blue and cyan are the theme's accent and second colour, red is its error colour; green, yellow and purple
+are the same in every dark theme: `#a6cda2`, `#d1c09f`, `#cda2cb`. All of them share one lightness (72%, the bright ones 80%) and one
+softness, so none shouts. They are worked out in `shell/config/Theme.qml` (`hue`, `footText`).
 
 ## Night light
 A warmer screen for the evening: the moon in the control center or on the bar, or Settings >

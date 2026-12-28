@@ -31,7 +31,7 @@ On Arch and its relatives this installs what is missing (pacman asks first), the
 Hyprland. Press `SUPER + /` for every key. For the terminal below too (fish, a prompt and a welcome), end the line with
 `| bash -s -- --extras`.
 
-![The terminal](docs/images/terminal.jpg)
+![The terminal](docs/images/terminal.gif)
 
 **Nothing of yours is deleted.** Configs that were there are kept as `*.before-momiji`, and `momiji --uninstall` puts them back.
 Your old shell doesn't start any more, since your old Hyprland config is set aside with its autostart. If it starts as a service, the
@@ -94,7 +94,7 @@ and places the window, `CTRL` is music, recording and the system. All of them: [
 - **Hyprland with Lua configs** (made and tested with 0.57) and **Quickshell** 0.3.2 or newer.
 - hyprlock, wl-clipboard, libnotify, and glib2.
 - Optional, each for one feature: hypridle, cliphist, brightnessctl, matugen, hyprsunset, libqalculate, grim,
-  slurp, swappy, hyprpicker, gpu-screen-recorder, jq, wtype, power-profiles-daemon, a polkit agent, foot; and for `--extras` fish, starship, fastfetch, eza.
+  slurp, swappy, hyprpicker, gpu-screen-recorder, jq, wtype, power-profiles-daemon, a polkit agent, foot; and for `--extras` fish, starship, eza.
 - Fonts: Material Symbols Rounded (the icons), and Google Sans Flex and JetBrainsMono Nerd Font if you like the same look.
 
 Made and tested on Arch-based Linux with systemd. Other systems should work if they have these programs,

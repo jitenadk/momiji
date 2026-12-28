@@ -1,5 +1,11 @@
 # What changed
 
+## 1.1.0 (28 December 2026)
+- A new terminal opens with a falling maple leaf, and facts that fade in beside it. Typing skips it
+- Prompts shrink to a small arrow once their command runs
+- Fish, fzf and bat use the theme's colours; the cursor is thinner and blinks
+- fastfetch is no longer needed
+
 ## 1.0.1 (28 December 2026)
 - After a sleep you can type the password at once: no more clicking the box first
 
