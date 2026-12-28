@@ -174,6 +174,7 @@ Item {
             Title { text: "Glass" }
             Range { label: "Glass thickness"; from: 0.5; to: 1.3; step: 0.05; value: Config.appearance.opacity; onChanged: v => Config.appearance.opacity = v }
             Switch { label: "Window borders take the theme's colour"; on: Config.appearance.borders; onToggled: Config.appearance.borders = !Config.appearance.borders }
+            Range { label: "Terminal colours, soft to vivid"; from: 0; to: 1; step: 0.05; value: Config.appearance.terminalColor; onChanged: v => Config.appearance.terminalColor = v }
             Switch { label: "Shadows under islands and panels"; on: Config.appearance.shadows; onToggled: Config.appearance.shadows = !Config.appearance.shadows }
             Range { label: "Dim behind big panels"; from: 0; to: 0.6; step: 0.05; value: Config.appearance.dim; onChanged: v => Config.appearance.dim = v }
             Title { text: "Motion" }

@@ -115,14 +115,30 @@ Singleton {
     }
     Process { id: mkdir; command: ["mkdir", "-p", root.footColors.replace(/\/[^/]*$/, "")]; onExited: foot.setText(root.footText()) }
     FileView { id: foot; path: root.footColors; printErrors: false }
+    // All 16 colours, so none is left at foot's own bright ones. The six hues share one softness
+    // (Config.appearance.terminalColor) and one lightness, which keeps them calm side by side;
+    // blue and cyan are the theme's accent and second colour, red is its error colour.
+    function hue(h: real, more: real, bright: bool): color {
+        const day = Qt.lighter(c.bg, 1).hslLightness > 0.5;
+        const l = day ? (bright ? 0.30 : 0.36) : (bright ? 0.80 : 0.72);
+        const k = Config.appearance.terminalColor;
+        return Qt.hsla(Math.max(0, h), k <= 0 ? 0 : Math.min(1, k + more), l, 1);
+    }
+    function between(a: color, b: color, t: real): color {
+        return Qt.rgba(a.r + (b.r - a.r) * t, a.g + (b.g - a.g) * t, a.b + (b.b - a.b) * t, 1);
+    }
     function footText(): string {
         const h = col => String(col).replace("#", "").slice(-6);
+        const of = col => Qt.lighter(col, 1).hslHue;
+        const hues = [[1, of(c.error), 0.35], [2, 0.32, 0], [3, 0.11, 0.05], [4, of(c.accent), 0.1], [5, 0.84, 0], [6, of(c.secondary), 0]];
         return "# Written by the shell from the current theme. Edits are overwritten.\n[colors-dark]\n"
             + `background=${h(c.bg)}\nforeground=${h(c.text)}\ncursor=${h(c.bg)} ${h(c.accent)}\n`
             + `selection-background=${h(c.accent)}\nselection-foreground=${h(c.onAccent)}\n`
-            + `regular4=${h(c.accent)}\nbright4=${h(c.accent)}\nregular6=${h(c.secondary)}\nbright6=${h(c.secondary)}\n`
-            + `regular1=${h(c.error)}\nbright1=${h(c.error)}\nbright0=${h(c.surfaceHigh)}\n`;
+            + hues.map(([n, at, more]) => `regular${n}=${h(hue(at, more, false))}\nbright${n}=${h(hue(at, more, true))}\n`).join("")
+            + `regular0=${h(c.surface)}\nbright0=${h(between(c.bg, c.subtext, Qt.lighter(c.bg, 1).hslLightness > 0.5 ? 0.75 : 0.6))}\n`      // bright0: comments, hints
+            + `regular7=${h(c.subtext)}\nbright7=${h(c.text)}\n`;
     }
+    Connections { target: Config.appearance; function onTerminalColorChanged() { footTimer.restart(); } }
     Process {
         id: matugen
         stdout: StdioCollector {
