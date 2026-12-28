@@ -8,6 +8,7 @@
 #   momiji --restart    start the shell again
 #   momiji --log        the shell's log (add -f to follow it)
 #   momiji --rescue     unlock a stuck screen (from another tty)
+#   momiji hello        play the falling leaf again
 #   momiji --uninstall  put back what you had before Momiji
 #   momiji ipc ...      talk to the shell: momiji ipc show lists everything it can do
 set -e
@@ -94,6 +95,7 @@ main() {
         --restart|restart) qs -p "$home/shell" ipc call shell restart ;;
         --log|log) shift; qs -p "$home/shell" log "$@" ;;
         --rescue|rescue) shift; "$here/rescue.sh" "$@" ;;
+        hello) shift; "$here/terminal/hello" "$@" ;;
         --uninstall|uninstall) "$here/install.sh" --undo ;;
         ipc) shift; if [ "${1:-show}" = show ]; then qs -p "$home/shell" ipc show; else [ "$1" = call ] && shift; qs -p "$home/shell" ipc call "$@"; fi ;;
         *) sed -n '3,/^set -e/{/^#/s/^# \?//p}' "$0" ;;

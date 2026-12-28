@@ -2,7 +2,7 @@
 # Momiji's installer. It never deletes your files: whatever it replaces is kept as *.before-momiji
 #   ./install.sh            use Momiji. Copies it to ~/.local/share/momiji and links hypr and foot from there
 #                           into ~/.config. You can delete this folder afterwards. Run it again to update
-#   ./install.sh --extras   the same, plus the terminal: fish, its prompt (starship) and fastfetch
+#   ./install.sh --extras   the same, plus the terminal: fish, its prompt, and the falling leaf
 #   ./install.sh --link     for changing Momiji itself: use this folder instead of a copy (keep the folder!)
 #   ./install.sh --check    only say what is missing on this computer
 #   ./install.sh --deps     install the missing packages (Arch and its relatives; asks first)
@@ -17,7 +17,7 @@ how="" extras_on=false
 for a in "$@"; do if [ "$a" = --extras ]; then extras_on=true; else how="$a"; fi; done
 if [ -e "$state/extras" ]; then extras_on=true; fi
 core=("hypr $c/hypr" "foot $c/foot")
-extras=("fastfetch $c/fastfetch" "starship.toml $c/starship.toml" "fish/config.fish $c/fish/config.fish"
+extras=("starship.toml $c/starship.toml" "fish/config.fish $c/fish/config.fish"
         "fish/functions/fish_greeting.fish $c/fish/functions/fish_greeting.fish")
 
 # The packages file, for the groups you use. Sets missing (Arch) and aur; says what each is for

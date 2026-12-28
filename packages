@@ -19,7 +19,7 @@ slurp | slurp | optional | choosing an area
 swappy | swappy | optional | editing screenshots
 hyprpicker | hyprpicker | optional | colour picker
 gpu-screen-recorder | gpu-screen-recorder | optional | screen recording
-jq | jq | optional | screen recording
+jq | jq | optional | screen recording, and your next to-do in a new terminal
 hyprsunset | hyprsunset | optional | night light
 matugen | matugen | optional | colours from the wallpaper
 qalc | libqalculate | optional | the launcher's calculator
@@ -33,5 +33,4 @@ font:Google Sans Flex | ttf-google-sans-flex-variable (AUR) | optional | the she
 font:Anurati | - | optional | the lock screen's day (docs/FEATURES.md, Lock screen)
 fish | fish | extras | the terminal's shell
 starship | starship | extras | the prompt
-fastfetch | fastfetch | extras | the welcome
 eza | eza | extras | a nicer ls

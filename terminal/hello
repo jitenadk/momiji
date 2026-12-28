@@ -1,0 +1,102 @@
+#!/usr/bin/env bash
+# What a new terminal says: a maple leaf falls and lands, and the facts fade in beside it (about a second).
+# Start typing and it finishes at once; nothing you type is lost.   hello --still   shows only the end.
+# The leaf's frames are drawn beforehand by docs/make-leaf.py. Colours are the theme's (foot-colors.ini).
+# No animation at all: animation speed 0 (Settings > Look), or  set -Ux MOMIJI_STILL 1
+[ -t 1 ] || exit 0
+LC_NUMERIC=C
+here="$(dirname "$(realpath "$0")")"
+state="${XDG_STATE_HOME:-$HOME/.local/state}/momiji"; config="${XDG_CONFIG_HOME:-$HOME/.config}/momiji/settings.json"
+rows=14 fall=30 shine=9 text=36                 # text: the column where the facts start
+read -r lines cols < <(stty size 2>/dev/null) || exit 0
+if [ "$cols" -lt 48 ] || [ "$lines" -lt 18 ]; then exit 0; fi      # a small window stays quiet
+wide=true; if [ "$cols" -lt 78 ]; then wide=false; text=3; fi        # a narrow one: only the facts
+still=false
+if [ "$1" = --still ] || [ -n "$MOMIJI_STILL" ] || ! $wide || grep -qs '"animationSpeed": 0[,.]*0*,*$' "$config"; then still=true; fi
+
+# ---- Colours: r;g;b from the shell's file, or calm ones of our own
+declare -A c=([background]=1e1e2e [foreground]=cdd6f4 [regular1]=e69389 [regular2]=a6cda2 [regular3]=d1c09f [regular4]=9bc6d4 [regular5]=cda2cb [regular6]=a2a5cd [bright0]=798083 [regular0]=2b2f38)
+while IFS='=' read -r k v; do [ -n "${c[$k]}" ] && c[$k]="${v%% *}"; done 2>/dev/null < "$state/foot-colors.ini"
+# paint NAME STEP: the colour, faded in from the background (0 to 6)
+paint() {
+    local a=${c[background]} b=${c[$1]} s=$2 i; col=""
+    for i in 0 2 4; do col+=";$(( (16#${a:i:2} * (6 - s) + 16#${b:i:2} * s) / 6 ))"; done
+    col=$'\e[38;2'"$col"m
+}
+
+# ---- Facts: from /proc and /sys, so it takes a few milliseconds
+printf -v hour '%(%-H)T'; printf -v day '%(%A %-d %B)T'; printf -v clock '%(%H:%M)T'
+if ((hour < 5)); then hi="Good night"; elif ((hour < 12)); then hi="Good morning"; elif ((hour < 18)); then hi="Good afternoon"; else hi="Good evening"; fi
+name="$(. /etc/os-release 2>/dev/null; echo "${NAME:-Linux}")"
+read -r kernel < /proc/sys/kernel/osrelease; kernel="${kernel%%-*}"
+read -r up _ < /proc/uptime; up=${up%.*}
+awake="$((up / 3600))h $((up % 3600 / 60))m"; if ((up >= 86400)); then awake="$((up / 86400))d $((up % 86400 / 3600))h"; elif ((up < 3600)); then awake="$((up / 60))m"; fi
+while read -r k v _; do case $k in MemTotal:) total=$v ;; MemAvailable:) free=$v; break ;; esac; done < /proc/meminfo
+used=$((total - free)); tenth=$((used * 10 / 1048576))
+mem=$((used * 100 / total)) memt="$((tenth / 10)).$((tenth % 10)) of $(((total + 524288) / 1048576)) GB"
+read -r _ size taken _ < <(df -kP / 2>/dev/null | tail -1)
+disk=$((taken * 100 / (size > 0 ? size : 1))) diskt="$((taken / 1048576)) of $((size / 1048576)) GB"
+bat=""; for b in /sys/class/power_supply/BAT*; do
+    [ -r "$b/capacity" ] && { read -r bat < "$b/capacity"; read -r how < "$b/status"; break; }
+done
+# The first open task of Momiji's to-do list
+todo=""; if [ -s "$state/todo.json" ] && command -v jq >/dev/null; then
+    todo="$(jq -r '[.tasks[]? | select(.done | not) | .text] | if length == 0 then "" elif length == 1 then .[0] else "\(.[0])\t\(length - 1)" end' "$state/todo.json" 2>/dev/null)"
+    more="${todo#*$'\t'}"; [ "$more" = "$todo" ] && more=""; todo="${todo%%$'\t'*}"; ((${#todo} > 34)) && todo="${todo:0:33}…"
+fi
+
+# ---- One line of facts, STEP 0 to 6 into view: label, value, and the value's quieter end
+fact() { # step icon label value rest
+    paint regular4 "$1"; line="$col$2  "; paint bright0 "$1"; line+="$col"; printf -v pad '%-10s' "$3"; line+="$pad"
+    paint foreground "$1"; line+="$col$4"; paint bright0 "$1"; line+="$col$5"
+}
+bar() { # step icon label percent text colour: the bar grows as it fades in
+    local w=16 n; n=$(( ($4 * w * $1 / 6 + 50) / 100 )); ((n > w)) && n=$w; ((n < 1)) && n=1
+    fact "$1" "$2" "$3" "" ""; paint "$6" "$1"; line+="$col"; printf -v pad "%${n}s" ""; line+="${pad// /━}"
+    paint bright0 $(($1 / 3)); printf -v pad "%$((w - n))s" ""; line+="$col${pad// /━}"; paint foreground "$1"; line+="  $col$5"
+}
+heat() { if (($1 >= 90)); then echo regular1; elif (($1 >= 75)); then echo regular3; else echo regular4; fi; }
+memc=$(heat "$mem"); diskc=$(heat "$disk")
+if [ -n "$bat" ]; then if [ "$how" = Charging ]; then batc=regular2; elif ((bat <= 15)); then batc=regular1; elif ((bat <= 30)); then batc=regular3; else batc=regular4; fi; fi
+# say ROW STEP: the text of that row
+say() {
+    line=""; local s=$2; ((s > 6)) && s=6; ((s < 1)) && return
+    case $1 in
+        1) paint foreground $s; line="$col$hi, "; paint regular4 $s; line+=$'\e[1m'"$col${USER:-you}" ;;
+        2) paint bright0 $s; line="$col$day, $clock" ;;
+        4) fact $s "󰌽" system "$name" "  $kernel" ;;
+        5) fact $s "󰅐" awake "$awake" ;;
+        6) bar $s "󰍛" memory "$mem" "$memt" "$memc" ;;
+        7) bar $s "󰋊" disk "$disk" "$diskt" "$diskc" ;;
+        8) if [ -n "$bat" ]; then bar $s "󰁹" battery "$bat" "$bat%" $batc; if [ "$how" = Charging ]; then paint bright0 $s; line+="$col charging"; fi; fi ;;
+        10) if [ -n "$todo" ]; then fact $s "󰄱" next "$todo" "${more:+  +$more}"
+            else local i; for i in 1 3 2 4 6 5; do paint regular$i $s; line+="$col● "; done; fi ;;
+    esac
+}
+
+mapfile -t leaf < "$here/leaf.frames" 2>/dev/null || leaf=()
+draw() { # frame: the leaf's lines, with the facts over them. One row after another fades in
+    local f=$1 r s out=$'\e[?2026h'
+    for ((r = 0; r < rows; r++)); do
+        out+=$'\r\e[K'; $wide && out+="${leaf[f * rows + r]}"
+        s=$(( f - 17 - r )); $still && s=6; say $r $s
+        [ -n "$line" ] && out+=$'\e['"${text}G$line"$'\e[0m'
+        out+=$'\n'
+    done
+    printf '%s' "$out"$'\e[?2026l'
+}
+
+last=$((fall + shine - 1))
+if $still; then draw $last; exit; fi
+# While it plays: no cursor, and keys stay in the terminal's queue for the prompt
+saved="$(stty -g)"; trap 'stty "$saved"; printf "\e[?25h"' EXIT; trap 'exit' INT TERM HUP
+stty -echo -icanon; printf '\e[?25l'
+exec {nap}<> <(:)                                 # read -t on this is a sleep without starting a program
+start=${EPOCHREALTIME/./}
+for ((f = 0; f <= last; f++)); do
+    if read -r -t 0; then f=$last; fi             # a key was pressed: straight to the end
+    ((f > 0)) && printf '\e[%dA' $rows
+    draw $f
+    wait=$(( start + (f + 1) * 30000 - ${EPOCHREALTIME/./} ))
+    if ((f < last && wait > 0)); then printf -v wait '0.%06d' $wait; read -r -t "$wait" -u "$nap"; fi
+done
