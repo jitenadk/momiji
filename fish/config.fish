@@ -3,21 +3,15 @@
 status is-interactive; or exit
 
 # Tools that hook into fish, if you have them: the prompt, a cd that learns, per-folder settings
-if type -q starship
-    starship init fish | source
-    # Once a command runs, its prompt shrinks to a small arrow and the time, so the page stays calm
-    function starship_transient_prompt_func; set_color brblack; printf '❯ '; set_color normal; end
-    function starship_transient_rprompt_func; set_color brblack; date +%H:%M; set_color normal; end
-    enable_transience
-end
+type -q starship; and starship init fish | source
 type -q zoxide; and zoxide init fish | source          # z name: jump to a folder you use
 type -q direnv; and direnv hook fish | source
 
 # What you type, in the theme's colours: blue is the accent, bright black the quiet grey
 set -g fish_color_command blue
-set -g fish_color_keyword magenta
+set -g fish_color_keyword red
 set -g fish_color_param normal
-set -g fish_color_option cyan
+set -g fish_color_option magenta
 set -g fish_color_quote green
 set -g fish_color_redirection yellow
 set -g fish_color_end yellow
@@ -26,7 +20,7 @@ set -g fish_color_escape yellow
 set -g fish_color_error red
 set -g fish_color_comment brblack --italics
 set -g fish_color_autosuggestion brblack
-set -g fish_color_valid_path --underline
+set -g fish_color_valid_path cyan
 set -g fish_color_selection --reverse
 set -g fish_color_search_match --background=black
 set -g fish_pager_color_prefix blue --bold
@@ -38,13 +32,23 @@ set -g fish_pager_color_selected_background --background=black
 set -q FZF_DEFAULT_OPTS; or set -gx FZF_DEFAULT_OPTS '--layout=reverse --height=50% --info=inline-right --pointer=❯ --prompt="❯ " --color=16,fg+:-1,bg+:0,hl:4,hl+:4,info:8,prompt:4,pointer:4,marker:2,border:8,header:8'
 set -q BAT_THEME; or set -gx BAT_THEME ansi
 
-# Files. eza shows the names in colour and everything around them in quiet grey
+# Files. One colour for each letter of the permissions: r green, w yellow, x red; a folder's d is blue, a link's l cyan
 if type -q eza
-    set -q EZA_COLORS; or set -gx EZA_COLORS (string join : {ur,uw,ux,ue,gr,gw,gx,tr,tw,tx,uu,un,gu,gn,da,xx}=90 {sn,sb}=37)
-    alias ls 'eza --icons=auto --group-directories-first'
-    alias ll 'ls --long --no-user --time-style=relative'
-    alias la 'll --all'
-    alias lt 'ls --tree --level=2'
+    set -gx EZA_COLORS (string join : {ur,gr,tr}=32 {uw,gw,tw}=33 {ux,ue,gx,tx}=31 {su,sf}='1;35' xa=90 xx=90 \
+        di='1;34' ln=36 or=31 ex='1;32' {sn,sb}=36 {uu,gu}=35 {uR,gR}='1;31' {un,gn}=33 da=34 hd='1;37' \
+        bu=33 sc=33 im=35 vi=35 mu=36 lo=36 do=32 co=31 cr='1;32' tm=90 cm=90 ga=32 gm=33 gd=31 gv=36 gi=90 gc='1;31')
+    # Permissions, size, owner, date, name. A link shows only its name, not the path it leads to (ll shows that)
+    function ls --wraps eza --description 'List files'
+        if isatty stdout
+            command eza --long --icons=always --color=always --group-directories-first $argv | string replace -r '\e\[90m ?-> ?\e\[0m.*$' ''
+            return $pipestatus[1]
+        end
+        command eza --group-directories-first $argv     # into a pipe or file: only the names
+    end
+    alias la 'ls --all'                                                                         # hidden ones too
+    alias ll 'eza --long --all --header --git --icons=auto --group-directories-first'           # everything there is to know
+    alias l 'eza --icons=auto --group-directories-first'                                        # only names, side by side
+    alias lt 'eza --tree --level=2 --icons=auto --group-directories-first'                      # as a tree
 end
 
 # Short git: type it, press space, and it becomes the full command
