@@ -23,39 +23,38 @@ shape: two corners round, two tight.
 - **Night light, game mode, power profiles** that switch by themselves, screenshots, recording.
 - **A settings panel for all of it**, and [docs](#docs) that show where every piece of code is.
 
-## Try it first
-Nothing is installed, and Ctrl+C brings your own desktop back. It works from any setup on
-Hyprland: Waybar, AGS, another Quickshell, or none.
-
+## Install it
 ```sh
-git clone https://github.com/jitenadk/momiji ~/momiji
-cd ~/momiji
+curl -fsSL https://raw.githubusercontent.com/jitenadk/momiji/main/get.sh | bash
+```
+On Arch and its relatives this installs what is missing (pacman asks first), then Momiji. Log out, and log in to
+Hyprland. Press `SUPER + /` for every key. For the terminal below too (fish, a prompt and a welcome), end the line with
+`| bash -s -- --extras`.
+
+![The terminal](docs/images/terminal.jpg)
+
+**Nothing of yours is deleted.** Configs that were there are kept as `*.before-momiji`, and `momiji --uninstall` puts them back.
+Your old shell doesn't start any more, since your old Hyprland config is set aside with its autostart. If it starts as a service, the
+installer tells you how to turn it off. Move your screens, keys and window rules into [your own files](#make-it-yours).
+
+**Only want to look?** Nothing is installed, and Ctrl+C brings your own desktop back:
+```sh
+git clone https://github.com/jitenadk/momiji && cd momiji
 ./install.sh --check     # what is missing on this computer
-./install.sh --deps      # install it (Arch and its relatives; asks first)
 ./try.sh
 ```
 
-Press `SUPER + /` for every key.
+## Update it
+| | |
+|---|---|
+| `momiji --update` | Get the newest version. Shows what changed, installs packages it now needs, removes ones it no longer needs (only those Momiji installed), restarts the shell |
+| `momiji --rollback` | Go back to the version before |
+| `momiji --version` / `--check` | Which version you have / what is missing |
+| `momiji --restart` / `--log` | Start the shell again / see its messages |
+| `momiji --uninstall` | Put back what you had before |
 
-## Install it
-```sh
-./install.sh             # Hyprland and foot config, and the shell
-./install.sh --extras    # the same, plus the terminal: fish, a small prompt, and a welcome
-```
-Then log out, and log in to Hyprland.
-
-Momiji is copied to `~/.local/share/momiji`, and `~/.config/hypr` and `~/.config/foot` are links to it. **You can
-delete the folder you downloaded.** Nothing of yours is deleted: what was there is kept as `*.before-momiji`, and
-`~/.local/share/momiji/install.sh --undo` puts it back.
-
-**Coming from another shell?** Your old Hyprland config is set aside with its autostart, so the
-old shell doesn't start. If something starts on its own as a service, the installer tells you how to turn it off.
-Move your screens, keys and window rules into the files below.
-
-**Update:** `git pull && ./install.sh` in the folder you downloaded, or download it again and run `./install.sh`. It shows at once.
-Your own settings are elsewhere, so updates never touch them, and the version before is kept in `~/.local/share/momiji.previous`.
-
-**Want to change Momiji's code?** `./install.sh --link` uses your folder itself, so every save shows at once.
+Momiji lives in `~/.local/share/momiji`. Your own settings are elsewhere, so updates never touch them.
+What changed in each version: [CHANGELOG.md](CHANGELOG.md).
 
 ## Make it yours
 | File | What for |
@@ -86,8 +85,8 @@ and places the window, `CTRL` is music, recording and the system. All of them: [
 
 ## If something goes wrong
 - **The screen is stuck:** `Ctrl+Alt+F3`, log in, `~/.local/share/momiji/rescue.sh`. It unlocks the screen and says how to get back.
-- **The desktop won't start:** `Ctrl+Alt+F3`, log in, `~/.local/share/momiji/install.sh --undo`.
-- **Icons show as words:** the Material Symbols font is missing. `./install.sh --check` lists it.
+- **The desktop won't start:** `Ctrl+Alt+F3`, log in, `momiji --uninstall`.
+- **Icons show as words:** the Material Symbols font is missing. `momiji --check` lists it.
 - **It crashes after an update:** Quickshell must match your Qt version. Reinstall it.
 - More: [docs/GUIDE.md](docs/GUIDE.md#when-something-breaks).
 

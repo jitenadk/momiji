@@ -84,7 +84,7 @@ Every way of changing them moves by one **step** (5% by default; Settings > Syst
 | Mute | `SUPER+SHIFT+M`, the mute key, or click the speaker | |
 | Scroll | on the speaker in Status, or the Volume widget | on the battery in Status, or the Brightness widget |
 | Sliders | control center, Settings > System | control center, Settings > System |
-| Terminal | `qs -p ~/.local/share/momiji/shell ipc call volume set 40` | `... ipc call brightness set 70` |
+| Terminal | `momiji ipc call volume set 40` | `... ipc call brightness set 70` |
 
 When either changes, the middle island shows the **level strip**. Point at it and it stays:
 scroll on it, click or drag along it to set the level, click the icon to mute. Settings > System
@@ -173,7 +173,7 @@ power-profiles-daemon: check with `powerprofilesctl`. From a script: `ipc call p
 Without performance, auto uses balanced where it would use performance.
 
 ## Game mode
-The control center, or `qs -p ~/.local/share/momiji/shell ipc call toggle gameMode`. While it's on:
+The control center, or `momiji ipc call toggle gameMode`. While it's on:
 - **Hyprland**: no animations, blur, shadows, rounding or gaps, and full-screen games go
   straight to the screen (direct scanout).
 - **The shell**: no animations, no system polling (the SysMon numbers stop), do not disturb (only
@@ -287,14 +287,15 @@ colours, soft to vivid" changes how strong they are. Terminals you open afterwar
 
 | What | |
 |---|---|
-| Welcome | A maple leaf, the system, memory, disk, battery, and the first open task of your to-do list. Small windows stay quiet |
-| Prompt | The folder, the git branch, and only what needs attention: `+2` staged, `•2` changed, `?1` new, `↑1` to push. On the right: the number of a failed command, and how long a slow one took |
+| Welcome | A maple leaf, the system, how long it's awake, and how full memory, disk and battery are. Small windows stay quiet |
+| Prompt | The folder in a pill of the theme's accent, git beside it: `+2` staged, `●2` changed, `?1` new, `↑1` to push. On the right: the number of a failed command, how long a slow one took, the time |
 | `ls` `ll` `la` `lt` | Names; with details; with hidden files; as a tree (needs eza) |
 | `gs` `gd` `ga` `gc` `gl` `gp` `gpl` `gsw` `gb` | Short git. Press space and the full command appears |
 | `z name` | Jump to a folder you use often (needs zoxide) |
 | `update` / `reshell` | Update the computer / start Momiji again |
 
-Your own aliases go in `~/.config/fish/local.fish`.
+Your own aliases go in `~/.config/fish/local.fish`. To use your own prompt or welcome, replace `~/.config/starship.toml` or
+`~/.config/fastfetch` with yours: `momiji --update` leaves them alone.
 
 ## Night light
 A warmer screen for the evening: the moon in the control center or on the bar, or Settings >
@@ -378,7 +379,7 @@ bar moves or hides.
 
 ## Terminal commands
 The shell answers commands, for scripts or your own keys:
-`qs -p ~/.local/share/momiji/shell ipc call <target> <command> [value]`. `qs -p ~/.local/share/momiji/shell ipc show` lists them.
+`momiji ipc call <target> <command> [value]`. `momiji ipc show` lists them.
 
 | Target | Commands |
 |---|---|

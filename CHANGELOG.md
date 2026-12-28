@@ -1,0 +1,15 @@
+# What changed
+
+## 1.0.0 (28 December 2026)
+The first release.
+
+- A bar of three glass islands that open into a launcher, dashboard, control center, settings and power menu
+- Side panel with notifications, to-do list, notes, focus timer and system health
+- Lock screen with its own styles, themes and fonts; it locks before sleep
+- Colours from the wallpaper, or one of seven themes; they reach window borders and the terminal too
+- Night light, game mode, power profiles, screenshots and screen recording
+- 109 keys, with a searchable list (SUPER + /), and a settings panel
+- One-line install, `momiji --update`, `--rollback` and `--uninstall`
+- Your own settings, keys and screens in `~/.config/momiji`, apart from updates
+
+Made and tested on Arch-based Linux with Hyprland 0.57 and Quickshell 0.3.2.

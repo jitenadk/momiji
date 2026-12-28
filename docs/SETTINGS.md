@@ -7,11 +7,11 @@ Every setting the shell has, its default, and what it does.
 2. **`~/.config/momiji/settings.json`**. Edit and save; the shell picks it up at once. It is outside the
    repo, so it stays on this computer and is never pushed. The shell makes it the first time it runs. A setting you never
    changed may not be in the file yet: add it in its group, like `"bar": { "thickness": 44 }`.
-3. **From a terminal**, for a few of them: `qs -p ~/.local/share/momiji/shell ipc call theme set nord`,
+3. **From a terminal**, for a few of them: `momiji ipc call theme set nord`,
    `... ipc call bar position left` (all commands: [FEATURES.md](FEATURES.md#terminal-commands)).
 
 If `settings.json` has a mistake (a missing comma), the shell keeps the last good settings and
-prints the error in its log (`qs -p ~/.local/share/momiji/shell log`).
+prints the error in its log (`momiji --log`).
 
 ## Add a setting of your own
 Every setting is one line in `shell/config/Config.qml`, inside its group:

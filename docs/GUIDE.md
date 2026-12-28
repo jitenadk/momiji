@@ -13,7 +13,7 @@ The other docs say *what* is where. This one says *how* to change it, step by st
 ## The loop: change, save, look
 0. Once: `cd ~/momiji && ./install.sh --link`. Now Momiji runs from this folder instead of a copy, so keep the folder.
    (`./install.sh` goes back to a copy.)
-1. Watch for errors in a terminal: `qs -p ~/.local/share/momiji/shell log -f` (not installed yet? `./try.sh` shows them itself).
+1. Watch for errors in a terminal: `momiji --log -f` (not installed yet? `./try.sh` shows them itself).
 2. Open the folder in your editor (`code ~/momiji`).
 3. Change something and **save**. The shell reloads by itself within a second.
    For Hyprland files (`hypr/*.lua`), see [Keys](#keys) below.
@@ -157,7 +157,7 @@ Switch { icon: "dark_mode"; title: "Dark"; active: Config.appearance.theme === "
    `mypanel: { w: 400, h: 300, item: mine }` to its `panels:`, and
    `Component { id: mine; MyPanel {} }` next to the other `Component`s.
 3. Open it with `Panels.toggle("mypanel")`, a key (below), or
-   `qs -p ~/.local/share/momiji/shell ipc call panel toggle mypanel`.
+   `momiji ipc call panel toggle mypanel`.
 
 ### Change the animations
 Settings > Look: speed (0 turns them off) and motion (bouncy or calm). The curves are
@@ -214,7 +214,7 @@ Momiji's keys over it after every reload, so `SUPER+/` shows them all. Settings 
 can limit that to the shell's own keys.
 
 ## When something breaks
-- Read the log: `qs -p ~/.local/share/momiji/shell log`. The first error is usually the real one.
+- Read the log: `momiji --log`. The first error is usually the real one.
 - `console.log("here", value)` prints there too.
 - Saving a file with an error leaves the old shell running; fix it and save again.
 - A widget that fails shows nothing and prints `Bar widget failed to load: Name`.
@@ -222,12 +222,12 @@ can limit that to the shell's own keys.
   Settings > Keys, and look for errors with `hyprctl eval 'dofile("'$HOME'/momiji/hypr/keybinds.lua")'`.
 - Everything stuck: `SUPER+CTRL+ALT+R` restarts the shell (it keeps the lock screen up if locked).
 - Stuck on the lock screen, or anywhere: `Ctrl+Alt+F3`, log in, `~/.local/share/momiji/rescue.sh` (FEATURES.md, Lock screen).
-- Typing the password after a sleep feels slow: `qs -p ~/.local/share/momiji/shell log | grep "after a sleep"` says how long the slowest
+- Typing the password after a sleep feels slow: `momiji --log | grep "after a sleep"` says how long the slowest
   key took to show (under 50 ms is good). Momiji asks Hyprland to draw again after a wake (`redraw` in `services/Logind.qml`).
 - A plain black lock screen with only the time and a password box is hyprlock, the spare one. It shows when the shell isn't
   running. Used `--link` and moved the folder? Run `./install.sh --link` again, then log out and in.
 - Hyprland's "lock screen died" screen: `SUPER+ALT+L` brings up hyprlock in its place.
-- An update broke something: the version before is in `~/.local/share/momiji.previous`. Run its `install.sh`.
+- An update broke something: `momiji --rollback`.
 - `git diff` shows what you changed; `git restore <file>` throws that file's changes away.
 
 ## Save your work, and share it
@@ -246,6 +246,11 @@ to the fork, and open a pull request.
 **What belongs where:** anything true for everyone goes in this repo. Anything about you or your computer
 (apps, screens, city, wallpaper, your own keys) goes in `~/.config/momiji/`, and notes and to-dos are in
 `~/.local/state/momiji/`; neither is ever part of the repo. Never put passwords or keys in these files.
+
+## Release a version
+1. New or dropped package? Change its line in `packages`.
+2. Raise the number in `VERSION`: the last part for fixes, the middle one for new things. Say what changed in `CHANGELOG.md`.
+3. Commit, then `git tag v$(cat VERSION) && git push origin main --tags`. `momiji --update` gets whatever is on `main`.
 
 ## Keep the docs right
 When you add something, add a line to the doc it belongs in:

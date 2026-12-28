@@ -3,8 +3,8 @@ import Quickshell.Io
 import qs.config
 import qs.services
 
-// Commands for the terminal, scripts and keybinds: qs -p ~/.local/share/momiji/shell ipc call <target> <function>
-// List them all: qs -p ~/.local/share/momiji/shell ipc show
+// Commands for the terminal, scripts and keybinds: momiji ipc call <target> <function>
+// List them all: momiji ipc show
 Scope {
     IpcHandler {
         target: "panel"
