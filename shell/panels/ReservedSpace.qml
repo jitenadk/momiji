@@ -24,7 +24,7 @@ Scope {
             exclusiveZone: Panels.barHidden ? 0 : Config.inset(modelData)
             color: "transparent"
             mask: Region {}
-            WlrLayershell.namespace: "myshell-space"
+            WlrLayershell.namespace: "momiji-space"
         }
     }
 }

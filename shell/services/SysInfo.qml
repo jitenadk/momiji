@@ -103,8 +103,9 @@ Singleton {
     }
     FileView { id: heat; onLoaded: root.temp = Number(text()) / 1000 }
     Process {
-        running: true   // find the CPU sensor once: AMD k10temp or Intel coretemp
-        command: ["sh", "-c", "for d in /sys/class/hwmon/*; do case $(cat $d/name) in k10temp|coretemp) echo $d/temp1_input; exit;; esac; done"]
+        running: true   // find the CPU sensor once: AMD, Intel, ARM, or the board's own
+        command: ["sh", "-c", "for n in k10temp zenpower coretemp cpu_thermal acpitz; do for d in /sys/class/hwmon/*; do "
+            + "[ \"$(cat $d/name)\" = $n ] && [ -r $d/temp1_input ] && echo $d/temp1_input && exit; done; done"]
         stdout: StdioCollector { onStreamFinished: heat.path = text.trim() }
     }
     Process {

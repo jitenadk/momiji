@@ -36,7 +36,7 @@ Scope {
         password = "";
         if (!pam.start()) failed("Couldn't start the password check. " + rescue);
     }
-    readonly property string rescue: "Press Ctrl+Alt+F3, log in, and run: ~/dotfiles/rescue.sh"
+    readonly property string rescue: "Press Ctrl+Alt+F3, log in, and run: " + Config.shorten(Quickshell.shellPath("../rescue.sh")).replace("shell/../", "")
     function failed(why: string) {
         trying = "";
         message = why;
@@ -86,7 +86,7 @@ Scope {
         function lock(): void { root.lock(); }
         function isLocked(): bool { return LockState.locked; }
     }
-    GlobalShortcut { appid: "myshell"; name: "lock"; onPressed: root.lock() }
+    GlobalShortcut { appid: "momiji"; name: "lock"; onPressed: root.lock() }
 
     PamContext {
         id: pam

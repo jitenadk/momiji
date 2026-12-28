@@ -431,13 +431,13 @@ Item {
         Column {
             spacing: 12
             Title { text: "Keys" }
-            Note { text: "Keys are set in hypr/keybinds.lua (apps, windows, workspaces) and hypr/shellbinds.lua (everything that uses the shell). The text after each key is what the key list shows; a * in front also puts it under Most used. docs/KEYS.md lists them all." }
+            Note { text: "Keys are set in hypr/keybinds.lua (apps, windows, workspaces) and hypr/shellbinds.lua (everything that uses the shell). The text after each key is what the key list shows; a * in front also puts it under Most used. Your own go in ~/.config/momiji/keys.lua. docs/KEYS.md lists them all." }
             Switch {
-                label: "Load every key from these dotfiles, not only the shell's"
+                label: "Load every key from Momiji, not only the shell's"
                 on: Config.keys.all
                 onToggled: Config.keys.all = !Config.keys.all
             }
-            Note { text: "While Hyprland runs another setup's config (like Caelestia's), its window and workspace keys have no text in the key list. On, the shell loads ours over them after every reload, so every key has its text. Turning it off takes effect after the next Hyprland reload (hyprctl reload)." }
+            Note { text: "While Hyprland runs another setup's config (while you ./try.sh), its window and workspace keys have no text in the key list. On, the shell loads ours over them after every reload, so every key has its text. Turning it off takes effect after the next Hyprland reload (hyprctl reload)." }
             Row {
                 spacing: 8
                 Button { base: Theme.card; icon: "keyboard"; text: "Show every key"; onClicked: Panels.open("keys") }

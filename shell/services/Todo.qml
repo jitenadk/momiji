@@ -3,13 +3,13 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// The side panel's to-do list, kept on this computer in ~/.local/state/myshell/todo.json
+// The side panel's to-do list, kept on this computer in ~/.local/state/momiji/todo.json
 // (with $XDG_STATE_HOME, there instead). Nothing leaves the computer.
 // Open tasks come first, newest on top; a ticked task moves down among the done ones.
 // The file also keeps where the Notes tab is split between the list and the notes.
 Singleton {
     id: root
-    readonly property string path: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/myshell/todo.json"
+    readonly property string path: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/momiji/todo.json"
 
     // Each task: { key, text, done, added, finished } (times in ms)
     readonly property ListModel tasks: ListModel {}

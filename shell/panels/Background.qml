@@ -14,12 +14,12 @@ PanelWindow {
     anchors { left: true; right: true; top: true; bottom: true }
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayer.Background
-    WlrLayershell.namespace: "myshell-background"
+    WlrLayershell.namespace: "momiji-background"
     color: Theme.bg
 
     // Two pictures take turns. The new one loads out of sight, then comes in over the old one
     // (Config.wallpaper.transition): grow = a soft circle opens from the middle, fade, or slide.
-    readonly property string source: Config.wallpaper.path ? "file://" + Config.expand(Config.wallpaper.path) : ""
+    readonly property string source: "file://" + Config.picture
     readonly property string transition: Config.wallpaper.transition
     property Paper front: a
     readonly property Paper back: front === a ? b : a

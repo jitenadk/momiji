@@ -8,7 +8,7 @@ import qs.config
 // The bar's edge gets a small gap, set in hypr/settings.lua (bar_gap).
 Singleton {
     id: root
-    readonly property string code: `myshell_bar = { edge = "${Config.bar.position}", hidden = ${Panels.barHidden}, gaming = ${Config.gaming} }; `
+    readonly property string code: `momiji_bar = { edge = "${Config.bar.position}", hidden = ${Panels.barHidden}, gaming = ${Config.gaming} }; `
         + `dofile("${Quickshell.shellPath("../hypr/gaps.lua")}")`
     onCodeChanged: apply.restart()
     Component.onCompleted: apply.restart()

@@ -4,10 +4,10 @@ import Quickshell
 import Quickshell.Io
 
 // How often you open each app from the launcher, so the ones you use come first.
-// Kept on this computer in ~/.local/state/myshell/apps.json; delete it to start over.
+// Kept on this computer in ~/.local/state/momiji/apps.json; delete it to start over.
 Singleton {
     id: root
-    readonly property string path: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/myshell/apps.json"
+    readonly property string path: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/momiji/apps.json"
     property var counts: ({})
     function of(id: string): int { return counts[id] ?? 0; }
     function add(id: string) {

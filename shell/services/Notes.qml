@@ -3,10 +3,10 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// The side panel's notes, kept in ~/.local/state/myshell/notes.md
+// The side panel's notes, kept in ~/.local/state/momiji/notes.md
 Singleton {
     id: root
-    readonly property string path: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/myshell/notes.md"
+    readonly property string path: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/momiji/notes.md"
     property string text: ""
     property bool saved: true
     // Saved a moment after you stop typing, and at once when the side panel closes

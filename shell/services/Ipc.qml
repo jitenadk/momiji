@@ -3,8 +3,8 @@ import Quickshell.Io
 import qs.config
 import qs.services
 
-// Commands for the terminal, scripts and keybinds: qs -p ~/dotfiles/shell ipc call <target> <function>
-// List them all: qs -p ~/dotfiles/shell ipc show
+// Commands for the terminal, scripts and keybinds: qs -p ~/momiji/shell ipc call <target> <function>
+// List them all: qs -p ~/momiji/shell ipc show
 Scope {
     IpcHandler {
         target: "panel"
@@ -40,7 +40,7 @@ Scope {
         function previous(): void { Wallpapers.previous(); }
         function random(): void { Wallpapers.random(); }
         function set(path: string): void { Wallpapers.set(path); }
-        function get(): string { return Config.wallpaper.path; }
+        function get(): string { return Config.picture; }
     }
     // The to-do list: ipc call todo add "Buy milk" / list / done 2 / clearDone
     IpcHandler {

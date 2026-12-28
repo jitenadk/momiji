@@ -80,7 +80,7 @@ Singleton {
         }
     }
 
-    readonly property string source: Config.appearance.theme === "wallpaper" ? Config.expand(Config.wallpaper.path) : ""
+    readonly property string source: Config.appearance.theme === "wallpaper" ? Config.picture : ""
     onSourceChanged: generate()
     Component.onCompleted: generate()
     function generate() {
@@ -92,7 +92,7 @@ Singleton {
     FileView { id: output; path: root.generated; printErrors: false }
 
     // Terminal colours: foot.ini includes this file, so new terminals match the theme
-    readonly property string footColors: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/myshell/foot-colors.ini"
+    readonly property string footColors: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/momiji/foot-colors.ini"
     onCChanged: footTimer.restart()
     Timer { id: footTimer; interval: 500; onTriggered: { mkdir.running = true; root.paintBorders(); } }
 

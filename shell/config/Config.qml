@@ -3,7 +3,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Every setting and its default. Your values live in ~/.config/myshell/settings.json (outside the
+// Every setting and its default. Your values live in ~/.config/momiji/settings.json (outside the
 // repo, so they stay on this computer), which is reloaded when you save it and written when you use
 // the Settings panel. A setting missing from it takes the default below.
 // New setting = one new property here, then use it as Config.<group>.<name>.
@@ -40,21 +40,22 @@ Singleton {
     function expand(path: string): string { return path.startsWith("~/") ? home + path.slice(1) : path; }
     function shorten(path: string): string { return path.startsWith(home + "/") ? "~" + path.slice(home.length) : path; }
 
+    // The wallpaper's full path: yours, or the one that comes with Momiji
+    readonly property string picture: wallpaper.path ? expand(wallpaper.path) : Quickshell.shellPath("assets/momiji.jpg")
+
     // Space the bar keeps free on one screen edge (only its own edge)
     function inset(edge: string): int {
         return edge === bar.position ? bar.gap + bar.thickness : 0;
     }
 
-    // Where your settings live. MYSHELL_CONFIG moves it (the tests use that).
-    readonly property string dir: Quickshell.env("MYSHELL_CONFIG") || (Quickshell.env("XDG_CONFIG_HOME") || home + "/.config") + "/myshell"
+    // Where your settings live. MOMIJI_CONFIG moves it (the tests use that).
+    readonly property string dir: Quickshell.env("MOMIJI_CONFIG") || (Quickshell.env("XDG_CONFIG_HOME") || home + "/.config") + "/momiji"
     readonly property string settingsFile: dir + "/settings.json"
-    // The first time: make the folder, and move over a settings.json from inside the repo
-    // (where older versions kept it), so nothing you set is lost.
+    // The first time: make the folder and write the defaults
     Process {
         id: firstRun
-        command: ["sh", "-c", 'mkdir -p "$1" && if [ -f "$2" ]; then mv "$2" "$1/settings.json" && echo moved; fi',
-            "sh", root.dir, Quickshell.shellPath("settings.json")]
-        stdout: StdioCollector { onStreamFinished: text.trim() === "moved" ? file.reload() : file.writeAdapter() }
+        command: ["mkdir", "-p", root.dir]
+        onExited: file.writeAdapter()
     }
     FileView {
         id: file
@@ -68,7 +69,7 @@ Singleton {
         JsonAdapter {
             id: data
             property JsonObject appearance: JsonObject {
-                property string theme: "mocha"      // a file in themes/, or "wallpaper"
+                property string theme: "momiji"     // a file in themes/, or "wallpaper"
                 property string font: "Google Sans Flex"  // any installed font
                 property int fontSize: 13           // pixels; everything else scales from it
                 property int rounding: 16           // corner radius of islands, panels and buttons
@@ -96,7 +97,7 @@ Singleton {
             }
             property JsonObject wallpaper: JsonObject {
                 property bool enabled: true         // draw the wallpaper (off: another program draws it)
-                property string path: ""            // the picture now
+                property string path: ""            // the picture now; empty = Momiji's own
                 property string folder: "~/Pictures/Wallpapers" // where next/random wallpaper picks from
                 property bool clock: true           // a clock on the desktop
                 property string transition: "grow"  // how a new one comes in: grow (a circle from the middle), fade, slide
@@ -182,12 +183,12 @@ Singleton {
             }
             property JsonObject keys: JsonObject {
                 // Load every key in hypr/keybinds.lua, not only the shell's (hypr/shellbinds.lua).
-                // Matters while Hyprland runs another setup's config, like Caelestia's.
+                // Matters while Hyprland runs another setup's config (./try.sh).
                 property bool all: true
             }
             property JsonObject session: JsonObject {
                 // Commands the power menu runs
-                property string logout: "uwsm stop"            // log out
+                property string logout: "if command -v uwsm >/dev/null && uwsm check is-active; then uwsm stop; else hyprctl dispatch 'hl.dsp.exit()'; fi"  // log out
                 property string suspend: "systemctl suspend"   // sleep
                 property string reboot: "systemctl reboot"     // restart
                 property string shutdown: "systemctl poweroff"  // shut down

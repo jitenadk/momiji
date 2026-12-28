@@ -14,7 +14,7 @@ LazyLoader {
         exclusionMode: ExclusionMode.Ignore
         color: "black"
         WlrLayershell.layer: WlrLayer.Overlay
-        WlrLayershell.namespace: "myshell-lock-preview"
+        WlrLayershell.namespace: "momiji-lock-preview"
         WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
         // Looks like Lock.qml to LockSurface, but checks nothing
         QtObject {
