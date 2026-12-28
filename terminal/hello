@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# What a new terminal says: a maple leaf falls and lands, and the facts fade in beside it (about a second).
+# What a new terminal says: a maple leaf falls and lands, and what your computer is made of fades in beside it (about a second).
 # Start typing and it finishes at once; nothing you type is lost.   hello --still   shows only the end.
 # The leaf's frames are drawn beforehand by docs/make-leaf.py. Colours are the theme's (foot-colors.ini).
 # No animation at all: animation speed 0 (Settings > Look), or  set -Ux MOMIJI_STILL 1
@@ -7,12 +7,17 @@
 LC_NUMERIC=C
 here="$(dirname "$(realpath "$0")")"
 state="${XDG_STATE_HOME:-$HOME/.local/state}/momiji"; config="${XDG_CONFIG_HOME:-$HOME/.config}/momiji/settings.json"
-rows=14 fall=30 shine=9 text=36                 # text: the column where the facts start
+fall=30 shine=9 tall=14 text=36                 # the leaf's frames and height; the column where the boxes start
 read -r lines cols < <(stty size 2>/dev/null) || exit 0
 if [ "$cols" -lt 48 ] || [ "$lines" -lt 18 ]; then exit 0; fi      # a small window stays quiet
-wide=true; if [ "$cols" -lt 78 ]; then wide=false; text=3; fi        # a narrow one: only the facts
+# Two boxes side by side, or one above the other, or a single short one; without the leaf if it's narrow
+leafy=true
+if ((cols >= 132)); then shape=side rows=14 w=$(((cols - text - 2) / 2)); ((w > 52)) && w=52
+elif ((cols >= 80 && lines >= 27)); then shape=stack rows=21 w=$((cols - text)); ((w > 54)) && w=54
+elif ((cols >= 80)); then shape=short rows=14 w=$((cols - text)); ((w > 54)) && w=54
+else shape=short rows=14 text=2 leafy=false w=$((cols - 2)); ((w > 54)) && w=54; fi
 still=false
-if [ "$1" = --still ] || [ -n "$MOMIJI_STILL" ] || ! $wide || grep -qs '"animationSpeed": 0[,.]*0*,*$' "$config"; then still=true; fi
+if [ "$1" = --still ] || [ -n "$MOMIJI_STILL" ] || ! $leafy || grep -qs '"animationSpeed": 0[,.]*0*,*$' "$config"; then still=true; fi
 
 # ---- Colours: r;g;b from the shell's file, or calm ones of our own
 declare -A c=([background]=1e1e2e [foreground]=cdd6f4 [regular1]=e69389 [regular2]=a6cda2 [regular3]=d1c09f [regular4]=9bc6d4 [regular5]=cda2cb [regular6]=a2a5cd [bright0]=798083 [regular0]=2b2f38)
@@ -24,64 +29,135 @@ paint() {
     col=$'\e[38;2'"$col"m
 }
 
-# ---- Facts: from /proc and /sys, so it takes a few milliseconds
-printf -v hour '%(%-H)T'; printf -v day '%(%A %-d %B)T'; printf -v clock '%(%H:%M)T'
+# mix NAME NAME PERCENT: a colour between two
+mix() { local a=${c[$1]} b=${c[$2]} i; col=""; for i in 0 2 4; do col+=";$(( (16#${a:i:2} * (100 - $3) + 16#${b:i:2} * $3) / 100 ))"; done; col=$'\e[38;2'"$col"m; }
+
+# ---- Facts: from /proc and /sys, so it takes a few milliseconds. One that isn't known is left out
+declare -A icon hue val pct
+know() { [ -n "$4" ] && { icon[$1]=$2 hue[$1]=$3 val[$1]=$4 pct[$1]=$5; }; }
+dmi() { local v=""; read -r v 2>/dev/null < "/sys/class/dmi/id/$1"; case "$v" in *[Ff]illed*|Default*|System*|None|"Not "*) v="" ;; esac; echo "$v"; }
+shopt -s nullglob extglob
+printf -v hour '%(%-H)T'; printf -v today '%(%A %-d %B, %H:%M)T'
 if ((hour < 5)); then hi="Good night"; elif ((hour < 12)); then hi="Good morning"; elif ((hour < 18)); then hi="Good afternoon"; else hi="Good evening"; fi
-name="$(. /etc/os-release 2>/dev/null; echo "${NAME:-Linux}")"
-read -r kernel < /proc/sys/kernel/osrelease; kernel="${kernel%%-*}"
-read -r up _ < /proc/uptime; up=${up%.*}
-awake="$((up / 3600))h $((up % 3600 / 60))m"; if ((up >= 86400)); then awake="$((up / 86400))d $((up % 86400 / 3600))h"; elif ((up < 3600)); then awake="$((up / 60))m"; fi
+
+maker="$(dmi sys_vendor)"; pc="$(dmi product_name)"
+[[ ${maker,,} = lenovo ]] && { maker=Lenovo; pc="$(dmi product_version)"; }       # its product name is only a number
+[ -n "$pc" ] || pc="$(dmi board_name)"
+[[ ${pc,,} = "${maker,,}"* ]] || pc="${maker%%[ ,]*} $pc"
+know pc 󰌢 regular1 "${pc##+( )}"
+
+while IFS=: read -r k v; do [[ $k = "model name"* ]] && { cpu="${v# }"; break; }; done < /proc/cpuinfo
+inside=""; [[ $cpu =~ (Radeon|RADEON)[^,]*[0-9]+M ]] && inside="${BASH_REMATCH[0]}"         # graphics inside the processor
+cpu="${cpu//(R)/}"; cpu="${cpu//(TM)/}"; cpu="${cpu%% w/*}"; cpu="${cpu%% with *}"; cpu="${cpu%% @*}"; cpu="${cpu% CPU}"; cpu="${cpu%% +([0-9])-Core*}"
+know cpu 󰻠 regular3 "$cpu"
+
+# The graphics card: a separate one before one inside the processor. Its name is in the list of PCI devices
+gpu="" best=0
+for d in /sys/class/drm/card[0-9]/device; do
+    read -r ven 2>/dev/null < "$d/vendor" && read -r dev 2>/dev/null < "$d/device" || continue
+    case $ven in 0x10de) n=3 ;; 0x1002) n=2; [ -n "$inside" ] && { read -r boot 2>/dev/null < "$d/boot_vga"; n=1; } ;; *) n=1 ;; esac
+    ((n > best)) && { best=$n gven=${ven#0x} gdev=${dev#0x}; }
+done
+if ((best)); then
+    for list in /usr/share/hwdata/pci.ids /usr/share/misc/pci.ids; do
+        [ -r "$list" ] && gpu="$(LC_ALL=C awk -v v="$gven" -v d="$gdev" '/^[0-9a-f]/ { if (on) exit; on = ($1 == v) } on && /^\t[0-9a-f]/ && $1 == d { sub(/^\t[0-9a-f]+ +/, ""); print; exit }' "$list")" && break
+    done
+    [[ $gpu =~ \[(.*)\] ]] && gpu="${BASH_REMATCH[1]}"
+    gpu="${gpu%% / *}"; gpu="${gpu%% Max-Q*}"
+    ((best == 1)) && [ -n "$inside" ] && gpu="$inside"
+fi
+know gpu 󰢮 regular2 "$gpu"
+
 while read -r k v _; do case $k in MemTotal:) total=$v ;; MemAvailable:) free=$v; break ;; esac; done < /proc/meminfo
 used=$((total - free)); tenth=$((used * 10 / 1048576))
-mem=$((used * 100 / total)) memt="$((tenth / 10)).$((tenth % 10)) of $(((total + 524288) / 1048576)) GB"
+know memory 󰍛 regular6 "$((tenth / 10)).$((tenth % 10)) / $(((total + 524288) / 1048576)) GB" $((used * 100 / total))
 read -r _ size taken _ < <(df -kP / 2>/dev/null | tail -1)
-disk=$((taken * 100 / (size > 0 ? size : 1))) diskt="$((taken / 1048576)) of $((size / 1048576)) GB"
-bat=""; for b in /sys/class/power_supply/BAT*; do
-    [ -r "$b/capacity" ] && { read -r bat < "$b/capacity"; read -r how < "$b/status"; break; }
+((size)) && know disk 󰋊 regular4 "$((taken / 1048576)) / $((size / 1048576)) GB" $((taken * 100 / size))
+for b in /sys/class/power_supply/BAT*; do
+    [ -r "$b/capacity" ] || continue
+    read -r bat < "$b/capacity"; read -r how < "$b/status"; [ "$how" = Charging ] && how=" 󱐋" || how=""
+    know battery 󰁹 regular5 "$bat%$how" "$bat"; break
 done
+
+know system 󰣇 regular1 "$(. /etc/os-release 2>/dev/null; echo "${NAME:-Linux}")"
+[[ -d /var/lib/pacman/local ]] || icon[system]=󰌽
+read -r kernel < /proc/sys/kernel/osrelease; know kernel 󰌽 regular3 "$kernel"
+p=(/var/lib/pacman/local/*/); f=(/var/lib/flatpak/app/*/ "$HOME"/.local/share/flatpak/app/*/)
+((${#p[@]})) && know packages 󰏗 regular2 "${#p[@]}$( ((${#f[@]})) && echo "  +${#f[@]} flatpak")"
+v="$(hyprctl version 2>/dev/null)"; [[ $v =~ Hyprland\ ([0-9.]+) ]] && v="Hyprland ${BASH_REMATCH[1]}" || v="$XDG_CURRENT_DESKTOP"
+mine=""; read -r mine 2>/dev/null < "$here/../VERSION"
+know desktop 󱂬 regular6 "$v${mine:+, Momiji $mine}"
+sh="${SHELL##*/}"; [ "$sh" = fish ] && { v="$(fish --version 2>/dev/null)"; sh="fish ${v##* }"; }
+know shell 󰆍 regular4 "$sh"
+read -r up _ < /proc/uptime; up=${up%.*}
+awake="$((up / 3600))h $((up % 3600 / 60))m"; if ((up >= 86400)); then awake="$((up / 86400))d $((up % 86400 / 3600))h"; elif ((up < 3600)); then awake="$((up / 60))m"; fi
+know awake 󰅐 regular5 "$awake"
+
 # The first open task of Momiji's to-do list
 todo=""; if [ -s "$state/todo.json" ] && command -v jq >/dev/null; then
     todo="$(jq -r '[.tasks[]? | select(.done | not) | .text] | if length == 0 then "" elif length == 1 then .[0] else "\(.[0])\t\(length - 1)" end' "$state/todo.json" 2>/dev/null)"
-    more="${todo#*$'\t'}"; [ "$more" = "$todo" ] && more=""; todo="${todo%%$'\t'*}"; ((${#todo} > 34)) && todo="${todo:0:33}…"
+    more="${todo#*$'\t'}"; [ "$more" = "$todo" ] && more=""; todo="${todo%%$'\t'*}"; ((${#todo} > w - 16)) && todo="${todo:0:w-17}…"
 fi
 
-# ---- One line of facts, STEP 0 to 6 into view: label, value, and the value's quieter end
-fact() { # step icon label value rest
-    paint regular4 "$1"; line="$col$2  "; paint bright0 "$1"; line+="$col"; printf -v pad '%-10s' "$3"; line+="$pad"
-    paint foreground "$1"; line+="$col$4"; paint bright0 "$1"; line+="$col$5"
+# ---- Drawing. STEP (0 to 6) is how far something has faded in; everything adds to $line
+at() { line+=$'\e['"$1G"; }
+edge() { # column step left right colour title: a box's top or bottom, which grows to the right
+    local n=$(((w - 2) * $2 / 6)) t=""; at "$1"; paint bright0 "$2"
+    if [ -n "$6" ]; then n=$((n - ${#6} - 3)); ((n < 0)) && n=0; t="─ $6 "; fi
+    line+="$col$3"; [ -n "$t" ] && { line+="─ "; local quiet=$col; paint "$5" "$2"; line+=$'\e[1m'"$col$6"$'\e[22m'" $quiet"; }
+    printf -v pad "%${n}s" ""; line+="${pad// /─}"; (($2 == 6)) && line+="$4"
 }
-bar() { # step icon label percent text colour: the bar grows as it fades in
-    local w=16 n; n=$(( ($4 * w * $1 / 6 + 50) / 100 )); ((n > w)) && n=$w; ((n < 1)) && n=1
-    fact "$1" "$2" "$3" "" ""; paint "$6" "$1"; line+="$col"; printf -v pad "%${n}s" ""; line+="${pad// /━}"
-    paint bright0 $(($1 / 3)); printf -v pad "%$((w - n))s" ""; line+="$col${pad// /━}"; paint foreground "$1"; line+="  $col$5"
+bar() { # name step room: green to red as it fills (a battery the other way round)
+    local n=$((${pct[$1]} * $3 * $2 / 600)) i from=regular2 to=regular1 x; ((n < 1)) && n=1; ((n > $3)) && n=$3
+    [ "$1" = battery ] && from=regular1 to=regular2
+    for ((i = 0; i < n; i++)); do x=$((i * 200 / $3)); if ((x < 100)); then mix $from regular3 $x; else mix regular3 $to $((x - 100)); fi; line+="$col━"; done
+    paint bright0 $(($2 / 2)); printf -v pad "%$(($3 - n))s" ""; line+="$col${pad// /─}  "
 }
-heat() { if (($1 >= 90)); then echo regular1; elif (($1 >= 75)); then echo regular3; else echo regular4; fi; }
-memc=$(heat "$mem"); diskc=$(heat "$disk")
-if [ -n "$bat" ]; then if [ "$how" = Charging ]; then batc=regular2; elif ((bat <= 15)); then batc=regular1; elif ((bat <= 30)); then batc=regular3; else batc=regular4; fi; fi
-# say ROW STEP: the text of that row
-say() {
-    line=""; local s=$2; ((s > 6)) && s=6; ((s < 1)) && return
-    case $1 in
-        1) paint foreground $s; line="$col$hi, "; paint regular4 $s; line+=$'\e[1m'"$col${USER:-you}" ;;
-        2) paint bright0 $s; line="$col$day, $clock" ;;
-        4) fact $s "󰌽" system "$name" "  $kernel" ;;
-        5) fact $s "󰅐" awake "$awake" ;;
-        6) bar $s "󰍛" memory "$mem" "$memt" "$memc" ;;
-        7) bar $s "󰋊" disk "$disk" "$diskt" "$diskc" ;;
-        8) if [ -n "$bat" ]; then bar $s "󰁹" battery "$bat" "$bat%" $batc; if [ "$how" = Charging ]; then paint bright0 $s; line+="$col charging"; fi; fi ;;
-        10) if [ -n "$todo" ]; then fact $s "󰄱" next "$todo" "${more:+  +$more}"
-            else local i; for i in 1 3 2 4 6 5; do paint regular$i $s; line+="$col● "; done; fi ;;
-    esac
+row() { # column step name: one fact between the box's sides
+    at "$1"; paint bright0 "$2"; line+="$col│"; at $(($1 + w - 1)); line+="│"; [ -n "$3" ] || return
+    at $(($1 + 2)); paint "${hue[$3]}" "$2"; printf -v pad '%-10s' "$3"; line+="$col${icon[$3]}  $pad"
+    local room=$((w - 17)) v="${val[$3]}"
+    if [ -n "${pct[$3]}" ]; then local b=$((room - 15)); ((b > 18)) && b=18; bar "$3" "$2" $b; elif ((${#v} > room)); then v="${v:0:room-1}…"; fi
+    paint foreground "$2"; line+="$col$v"
+}
+box() { # row-in-box column step title colour facts…
+    local r=$1 x=$2 s=$3 t=$4 h=$5; shift 5
+    if ((r == 0)); then edge "$x" "$s" ╭ ╮ "$h" "$t"; elif ((r == high + 1)); then edge "$x" "$s" ╰ ╯; else row "$x" "$s" "${@:r:1}"; fi
+}
+only() { got=(); local n; for n in "$@"; do [ -n "${val[$n]}" ] && got+=("$n"); done; }
+only pc cpu gpu memory disk battery; hard=("${got[@]}")
+only system kernel packages desktop shell awake; soft=("${got[@]}")
+only system cpu gpu memory disk battery packages awake; both=("${got[@]}")
+case $shape in short) high=${#both[@]} ;; *) high=$((${#hard[@]} > ${#soft[@]} ? ${#hard[@]} : ${#soft[@]})) ;; esac
+foot=$((high + 3)) top=0 full=$w                        # the row under the boxes, and how wide they are together
+[ $shape = stack ] && foot=$((high * 2 + 6)); [ $shape = side ] && foot=$((high + 4)) top=1 full=$((w * 2 + 1))
+
+say() { # row step: what stands on that row
+    line=""; local r=$(($1 - top)) s=$2 i; ((s > 6)) && s=6; ((s < 1 || r < 0)) && return
+    if ((r == 0)); then
+        at $((text + 1)); paint foreground $s; line+="$col$hi, "; paint regular3 $s; line+=$'\e[1m'"$col${USER:-you}"$'\e[22m'
+        i=$((${#hi} + ${#USER} + ${#today} + 6)); ((i < full)) && { at $((text + full - 1 - ${#today})); paint bright0 $s; line+="$col$today"; }
+    elif ((r <= high + 2)); then
+        case $shape in
+            short) box $((r - 1)) $text $s "This computer" regular4 "${both[@]}" ;;
+            *) box $((r - 1)) $text $s Hardware regular2 "${hard[@]}"; [ $shape = side ] && box $((r - 1)) $((text + w + 1)) $s Software regular4 "${soft[@]}" ;;
+        esac
+    elif [ $shape = stack ] && ((r <= high * 2 + 4)); then box $((r - high - 3)) $text $s Software regular4 "${soft[@]}"
+    elif ((r == foot)); then
+        at $((text + 2)); for i in 1 3 2 6 4 5; do paint regular$i $s; line+="$col●  "; done
+        if [ -n "$todo" ]; then line+=" "; paint regular2 $s; line+="$col󰄱  "; paint foreground $s; printf -v pad '%s' "$todo"; ((${#pad} > w - 28)) && pad="${pad:0:w-29}…"; line+="$col$pad"; paint bright0 $s; line+="$col${more:+  +$more}"; fi
+    fi
 }
 
 mapfile -t leaf < "$here/leaf.frames" 2>/dev/null || leaf=()
+drop=$(((rows - tall) / 2)); done=()
 draw() { # frame: the leaf's lines, with the facts over them. One row after another fades in
-    local f=$1 r s out=$'\e[?2026h'
+    local f=$1 r s l out=$'\e[?2026h'
     for ((r = 0; r < rows; r++)); do
-        out+=$'\r\e[K'; $wide && out+="${leaf[f * rows + r]}"
-        s=$(( f - 17 - r )); $still && s=6; say $r $s
-        [ -n "$line" ] && out+=$'\e['"${text}G$line"$'\e[0m'
-        out+=$'\n'
+        out+=$'\r\e[K'; l=$((r - drop)); $leafy && ((l >= 0 && l < tall)) && out+="${leaf[f * tall + l]}"
+        s=$((f - 16 - r * 14 / rows)); $still && s=6
+        if [ -n "${done[r]}" ]; then line="${done[r]}"; else say $r $s; ((s >= 6)) && done[r]="$line"; fi
+        out+="$line"$'\e[0m\n'
     done
     printf '%s' "$out"$'\e[?2026l'
 }
