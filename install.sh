@@ -39,5 +39,13 @@ if $undo; then echo "Done. Log out and in again."; exit; fi
 # foot reads this before the shell has first written it
 state="${XDG_STATE_HOME:-$HOME/.local/state}/myshell"
 mkdir -p "$state"; [ -e "$state/foot-colors.ini" ] || : > "$state/foot-colors.ini"
+missing=()
+for p in qs hyprctl hyprlock hypridle hyprsunset hyprpicker matugen cliphist wl-copy wtype grim slurp swappy qalc \
+    brightnessctl powerprofilesctl notify-send gdbus foot fish wpctl; do command -v "$p" >/dev/null || missing+=("$p"); done
+[ ${#missing[@]} -eq 0 ] || echo "Not installed (what uses them won't work): ${missing[*]}"
+if timeout 5 qs -p "$repo/no-such-shell" 2>&1 | grep -q "without rebuilding"; then
+    echo "Quickshell was built for another Qt version and may crash. Rebuild it first (from the AUR: yay -S --rebuild quickshell-git)."
+fi
 echo "Done. Log out and in again to start it. Undo with: $0 --undo"
+echo "If the screen is ever stuck: Ctrl+Alt+F3, log in, then $repo/rescue.sh"
 echo "Don't run 'caelestia update' while this is installed: it would write into this repo."

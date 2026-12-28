@@ -2,9 +2,11 @@
 # Run this shell in place of Caelestia, without installing anything.
 # Its keys replace Caelestia's while it runs: the shell's own (hypr/shellbinds.lua) at once,
 # then the shell loads the rest (hypr/keybinds.lua) itself, and again after every reload.
-# Ctrl+C puts Caelestia and its keys back.
+# Ctrl+C puts Caelestia and its keys back. From another tty: ./rescue.sh stop
 repo="$(dirname "$(realpath "$0")")"
 restore() {
+    # Stopped while the screen was locked: hyprlock takes the lock over, so you can still get in
+    if [ "$(hyprctl locked)" = true ]; then hyprctl dispatch 'hl.dsp.exec_cmd("hyprlock")' >/dev/null; fi
     hyprctl reload >/dev/null          # Caelestia's own keys again
     caelestia shell -d >/dev/null 2>&1
     echo "Caelestia is back."

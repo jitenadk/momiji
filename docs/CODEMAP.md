@@ -144,6 +144,7 @@ the computer   -> services/          --+                --> cards/    (hover car
 | `fish/config.fish`, `fish/functions/` | The fish shell: abbreviations, the greeting |
 | `fastfetch/config.jsonc` | The system summary shown in a new terminal |
 | `try.sh` | Try the shell inside your current session |
+| `rescue.sh` | Unlock a stuck screen, or restart or stop the shell, from another tty |
 | `install.sh` | Link everything into `~/.config` for good (`--undo` goes back) |
 | `~/.local/state/myshell/` | Not in the repo: your notes (`notes.md`), to-do list (`todo.json`) and the terminal colours |
 

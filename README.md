@@ -14,6 +14,7 @@ terminal and fish config around it.
 
 ## Try it
 `./try.sh` swaps it in for Caelestia, keys included. Press Ctrl+C in that terminal to swap back.
+Screen stuck? `Ctrl+Alt+F3`, log in, `~/dotfiles/rescue.sh`.
 The shell loads its keys again after every Hyprland reload, so Caelestia's can't take them back while you try it.
 
 ## The look

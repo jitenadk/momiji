@@ -292,6 +292,18 @@ Check it by hand: `hyprctl hyprsunset temperature`.
 The wallpaper, softly blurred, with the time, the date, the battery, what's playing (with pause and
 next), your picture if there is one at `~/.face`, and a password box. A wrong
 password shakes the box. It checks your password the same way your login does (`/etc/pam.d/login`).
+The system takes about two seconds to say no; you can type the next try meanwhile, nothing is lost.
+The eye shows what you typed, and it tells you when Caps Lock is on.
+
+**Too many wrong passwords**: most systems then refuse every password for a while, the right one
+too, on the lock screen and on every tty (Arch: 3 wrong in a row, 10 minutes; `deny` and
+`unlock_time` in `/etc/security/faillock.conf`). The lock screen warns before the last try and
+says how long is left. Waiting is enough; trying again doesn't help.
+
+**Stuck?** `Ctrl+Alt+F3`, log in, and run `~/dotfiles/rescue.sh`: it unlocks the screen
+(`rescue.sh restart` starts the shell again, `rescue.sh stop` stops it, which also ends
+`./try.sh`). Then `Ctrl+Alt+F1` goes back. `loginctl unlock-session <id>` works as well.
+
 If the shell isn't running, `SUPER+L` opens hyprlock instead; `SUPER+ALT+L` always does.
 Settings > System can lock and turn the screen off after some idle minutes (off by default).
 Keep awake, and apps playing video, hold both off.

@@ -217,6 +217,7 @@ can limit that to the shell's own keys.
 - Keys not working: open `SUPER+/`; if the key isn't there, press "Load the keys again" in
   Settings > Keys, and look for errors with `hyprctl eval 'dofile("'$HOME'/dotfiles/hypr/keybinds.lua")'`.
 - Everything stuck: `SUPER+CTRL+ALT+R` restarts the shell (it keeps the lock screen up if locked), or run `./try.sh` again.
+- Stuck on the lock screen, or anywhere: `Ctrl+Alt+F3`, log in, `~/dotfiles/rescue.sh` (FEATURES.md, Lock screen).
 - Hyprland's "lock screen died" screen: `SUPER+ALT+L` brings up hyprlock in its place.
 - `git diff` shows what you changed; `git restore <file>` throws that file's changes away.
 
