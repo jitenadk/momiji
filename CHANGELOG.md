@@ -1,5 +1,10 @@
 # What changed
 
+## 1.2.0 (28 December 2026)
+- `ls` lists permissions, size, owner, date and name, with a colour for each permission letter. `l` is the short list
+- New prompt: three coloured arrows, and the folder's name, git and time on the right. No more blocks of background
+- The welcome tells more, in Hardware and Software boxes that fit themselves to the window
+
 ## 1.1.0 (28 December 2026)
 - A new terminal opens with a falling maple leaf, and facts that fade in beside it. Typing skips it
 - Prompts shrink to a small arrow once their command runs

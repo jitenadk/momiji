@@ -287,10 +287,11 @@ colours, soft to vivid" changes how strong they are. Terminals you open afterwar
 
 | What | |
 |---|---|
-| Welcome | A maple leaf falls and lands, and the facts fade in beside it: system, how long it's awake, how full memory and disk are (yellow from 75%, red from 90%), battery, and your next to-do. About a second; start typing and it finishes at once, with nothing you typed lost. Small windows stay quiet. `momiji hello` plays it again |
-| Prompt | The folder in a pill of the theme's accent, git beside it: `+2` staged, `●2` changed, `?1` new, `↑1` to push. On the right: the number of a failed command, how long a slow one took, the time. Once a command runs, its prompt shrinks to a small grey arrow |
-| Typing | Commands blue, text green, options cyan, mistakes red, and suggestions in grey (`→` takes one) |
-| `ls` `ll` `la` `lt` | Names; with details; with hidden files; as a tree (needs eza) |
+| Welcome | A maple leaf falls and lands, and what your computer is made of fades in beside it: hardware (memory, disk and battery as bars from green to red), software, and your next to-do. Two boxes side by side, one above the other, or one short one, whichever fits the window. About a second; start typing and it finishes at once, with nothing you typed lost. `momiji hello` plays it again |
+| Prompt | Three arrows on the left, all red after a command that failed. On the right: the folder's name, git (`+2` staged, `●2` changed, `?1` new, `↑1` to push), the number of a failed command, how long a slow one took, the time |
+| Typing | Commands blue, quoted text green, options purple, files that exist cyan, mistakes red, and suggestions in grey (`→` takes one) |
+| `ls` | Permissions, size, owner, date and name, with one colour for each letter: `r` green, `w` yellow, `x` red, `d` blue, `l` cyan. A link shows only its name (needs eza) |
+| `la` `ll` `l` `lt` | `ls` with hidden files; everything, with a header, git and where links lead; only names, side by side; as a tree |
 | `gs` `gd` `ga` `gc` `gl` `gp` `gpl` `gsw` `gb` | Short git. Press space and the full command appears |
 | `z name` | Jump to a folder you use often (needs zoxide) |
 | `update` / `reshell` | Update the computer / start Momiji again |
