@@ -220,6 +220,8 @@ can limit that to the shell's own keys.
   Settings > Keys, and look for errors with `hyprctl eval 'dofile("'$HOME'/momiji/hypr/keybinds.lua")'`.
 - Everything stuck: `SUPER+CTRL+ALT+R` restarts the shell (it keeps the lock screen up if locked).
 - Stuck on the lock screen, or anywhere: `Ctrl+Alt+F3`, log in, `~/momiji/rescue.sh` (FEATURES.md, Lock screen).
+- A plain black lock screen with only the time and a password box is hyprlock, the spare one. It shows when the shell isn't
+  running. Moved the Momiji folder? Run `./install.sh` again, then log out and in, so everything finds the new place.
 - Hyprland's "lock screen died" screen: `SUPER+ALT+L` brings up hyprlock in its place.
 - `git diff` shows what you changed; `git restore <file>` throws that file's changes away.
 

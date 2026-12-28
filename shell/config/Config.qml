@@ -40,8 +40,11 @@ Singleton {
     function expand(path: string): string { return path.startsWith("~/") ? home + path.slice(1) : path; }
     function shorten(path: string): string { return path.startsWith(home + "/") ? "~" + path.slice(home.length) : path; }
 
-    // The wallpaper's full path: yours, or the one that comes with Momiji
-    readonly property string picture: wallpaper.path ? expand(wallpaper.path) : Quickshell.shellPath("assets/momiji.jpg")
+    // True once your settings are read (or there are none yet). Until then every setting has its default.
+    property bool ready: false
+    // The wallpaper's full path: yours, or the one that comes with Momiji. Empty until ready, so
+    // Momiji's own never flashes up before yours.
+    readonly property string picture: !ready ? "" : wallpaper.path ? expand(wallpaper.path) : Quickshell.shellPath("assets/momiji.jpg")
 
     // Space the bar keeps free on one screen edge (only its own edge)
     function inset(edge: string): int {
@@ -64,7 +67,8 @@ Singleton {
         blockLoading: true
         onFileChanged: reload()
         onAdapterUpdated: saveTimer.restart()
-        onLoadFailed: error => { if (error === FileViewError.FileNotFound) firstRun.running = true; }
+        onLoaded: Qt.callLater(() => root.ready = true)
+        onLoadFailed: error => { root.ready = true; if (error === FileViewError.FileNotFound) firstRun.running = true; }
 
         JsonAdapter {
             id: data

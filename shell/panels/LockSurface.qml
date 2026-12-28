@@ -46,7 +46,7 @@ Item {
         Image {
             id: paper
             anchors.fill: parent
-            source: "file://" + Config.picture
+            source: Config.picture ? "file://" + Config.picture : ""
             fillMode: Image.PreserveAspectCrop
             sourceSize: Qt.size(root.width, 0)
             visible: false

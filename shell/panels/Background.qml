@@ -19,7 +19,7 @@ PanelWindow {
 
     // Two pictures take turns. The new one loads out of sight, then comes in over the old one
     // (Config.wallpaper.transition): grow = a soft circle opens from the middle, fade, or slide.
-    readonly property string source: "file://" + Config.picture
+    readonly property string source: Config.picture ? "file://" + Config.picture : ""
     readonly property string transition: Config.wallpaper.transition
     property Paper front: a
     readonly property Paper back: front === a ? b : a
