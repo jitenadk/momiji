@@ -10,9 +10,14 @@ import qs.services
 Item {
     id: root
     required property var lock
-    SystemClock { id: clock; precision: SystemClock.Seconds }
+    SystemClock { id: clock; precision: SystemClock.Minutes }
 
-    // Wallpaper, softly blurred and darkened toward the bottom
+    // Wallpaper, softly blurred and darkened toward the bottom. Drawn once and kept (layer):
+    // without that, the whole blur was worked out again for every key and every cursor blink,
+    // which made typing lag on a computer that had just woken up in its low-power mode.
+    Item {
+    anchors.fill: parent
+    layer.enabled: true
     Image {
         id: paper
         anchors.fill: parent
@@ -37,6 +42,7 @@ Item {
             GradientStop { position: 1.0; color: Qt.alpha(Theme.bg, 0.85) }
         }
     }
+    }
 
     Item {
         id: content
@@ -51,7 +57,13 @@ Item {
         Column {
             anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: parent.height * 0.18 }
             spacing: 0
+            // Its shadow is kept the same way, until the time changes
+            Item {
+                anchors.horizontalCenter: parent.horizontalCenter
+                width: time.width + 60; height: time.height
+                layer.enabled: true
             Label {
+                id: time
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: Qt.formatTime(clock.date, Config.appearance.clock24 ? "HH:mm" : "h:mm AP")
                 font.pixelSize: Math.min(180, root.height * 0.17)
@@ -59,6 +71,7 @@ Item {
                 color: Theme.text
                 layer.enabled: true
                 layer.effect: MultiEffect { shadowEnabled: true; shadowBlur: 0.8; shadowOpacity: 0.5 }
+            }
             }
             Rectangle {
                 anchors.horizontalCenter: parent.horizontalCenter
@@ -70,7 +83,7 @@ Item {
 
         // Password box
         Column {
-            anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: parent.height * 0.14 }
+            anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: parent.height * 0.14 - 20 }
             spacing: 12
             // Your picture (~/.face, where other login screens look too), if there is one
             ClippingRectangle {
@@ -89,6 +102,7 @@ Item {
             }
             Rectangle {
                 id: box
+                anchors.horizontalCenter: parent.horizontalCenter
                 width: 340; height: 56
                 radius: 28
                 color: Qt.alpha(Theme.bg, 0.75)
@@ -107,22 +121,23 @@ Item {
                     NumberAnimation { target: nudge; property: "x"; to: 0; duration: 60 }
                 }
 
-                Icon { id: key; x: 18; anchors.verticalCenter: parent.verticalCenter; text: "lock"; color: Theme.accent; filled: true }
+                Icon { id: key; x: 18; anchors.verticalCenter: parent.verticalCenter; text: root.lock.checking ? "hourglass_top" : "lock"; color: Theme.accent; filled: true }
                 TextInput {
                     id: input
-                    anchors { left: key.right; right: go.left; margins: 12; top: parent.top; bottom: parent.bottom }
+                    anchors { left: key.right; right: show.left; margins: 12; top: parent.top; bottom: parent.bottom }
                     verticalAlignment: TextInput.AlignVCenter
-                    echoMode: TextInput.Password
+                    echoMode: show.active ? TextInput.Normal : TextInput.Password
                     passwordCharacter: "●"
                     font { family: Config.appearance.font; pixelSize: Theme.fs + 3; letterSpacing: 2 }
                     color: Theme.text
                     clip: true
-                    enabled: !root.lock.checking
-                    focus: true
+                    focus: true         // stays on during a check, so no key is lost
                     text: root.lock.password
                     onTextEdited: { root.lock.password = text; root.lock.message = ""; }
                     onAccepted: root.lock.submit()
                     Keys.onEscapePressed: root.lock.password = ""
+                    Keys.onPressed: e => { if (e.key === Qt.Key_CapsLock) capsSoon.restart(); e.accepted = false; }
+                    Timer { id: capsSoon; interval: 120; onTriggered: root.lock.readCaps() }
                     Component.onCompleted: forceActiveFocus()
                     Label {
                         anchors.fill: parent
@@ -133,19 +148,30 @@ Item {
                     }
                 }
                 Button {
+                    id: show
+                    anchors { right: go.left; verticalCenter: parent.verticalCenter }
+                    implicitWidth: 34; implicitHeight: 34
+                    visible: input.text.length > 0
+                    icon: active ? "visibility_off" : "visibility"
+                    base: "transparent"
+                    onClicked: { active = !active; input.forceActiveFocus(); }
+                }
+                Button {
                     id: go
                     anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
                     implicitWidth: 40; implicitHeight: 40
-                    icon: root.lock.checking ? "hourglass_top" : "arrow_forward"
+                    icon: root.lock.queued ? "hourglass_top" : "arrow_forward"
                     active: input.text.length > 0
                     onClicked: root.lock.submit()
                 }
             }
             Label {
                 anchors.horizontalCenter: parent.horizontalCenter
-                height: 20
-                text: root.lock.message
-                color: Theme.error
+                width: 560; height: 40      // room for two lines, so the box never moves
+                wrapMode: Text.Wrap
+                horizontalAlignment: Text.AlignHCenter
+                text: root.lock.message || (root.lock.capsLock ? "Caps Lock is on" : "")
+                color: root.lock.message ? Theme.error : Theme.accent
             }
         }
 

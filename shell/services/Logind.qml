@@ -54,6 +54,8 @@ Singleton {
                 if (line.includes("Manager.PrepareForSleep (true")) root.goingToSleep();
                 else if (line.includes("Manager.PrepareForSleep (false")) root.wokeUp();
                 else if (line.includes(".Session.Lock ") && root.session && line.startsWith(root.session + ":")) LockState.locked = true;
+                // loginctl unlock-session: only you (logged in elsewhere, like on another tty) or root can ask
+                else if (line.includes(".Session.Unlock ") && root.session && line.startsWith(root.session + ":")) LockState.locked = false;
             }
         }
         // gdbus gone (logind restarted?): watch again in a moment
