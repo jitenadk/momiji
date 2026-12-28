@@ -18,7 +18,7 @@ ColumnLayout {
     RowLayout {
         Button { icon: "arrow_back"; implicitWidth: 38; implicitHeight: 38; base: Theme.card; onClicked: root.back() }
         Label { Layout.fillWidth: true; leftPadding: 6; text: root.title; font.pixelSize: Theme.fs + 5; font.bold: true }
-        Button { text: root.on ? "On" : "Off"; active: root.on; base: Theme.card; implicitWidth: 60; onClicked: root.toggled() }
+        Knob { on: root.on; onToggled: root.toggled() }
     }
     ListView {
         id: list
@@ -26,6 +26,8 @@ ColumnLayout {
         Layout.fillHeight: true
         clip: true
         spacing: 6
+        displaced: Transition { NumberAnimation { properties: "y"; duration: Theme.dur(260); easing.type: Easing.OutCubic } }
+        move: Transition { NumberAnimation { properties: "y"; duration: Theme.dur(260); easing.type: Easing.OutCubic } }
         visible: root.on
         boundsBehavior: Flickable.StopAtBounds
         Label { anchors.centerIn: parent; visible: list.count === 0; text: root.empty; color: Theme.subtext }

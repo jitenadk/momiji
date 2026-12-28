@@ -75,8 +75,9 @@ PanelWindow {
             names: Config.bar.end
             want: ["control", "session"].includes(win.panel) ? win.panel : ""
             panels: ({
-                control: { w: 400, h: Math.min(760, win.room), item: control },
-                session: win.vertical ? { w: 132, h: 470, item: session } : { w: 460, h: 140, item: session }
+                // Taller with music playing, so the notifications keep their room
+                control: { w: 400 + 14 * Math.max(0, Theme.fs - 13), h: Math.min(780 + (Player.active ? 90 : 0) + 8 * Math.max(0, Theme.fs - 13), win.room), item: control },
+                session: win.vertical ? { w: 132, h: 460 + 5 * Theme.fs, item: session } : { w: 460, h: 140, item: session }
             })
         }
         Component { id: launcher; AppLauncher {} }
@@ -90,7 +91,7 @@ PanelWindow {
         SidePanel { open: win.panel === "sidebar" }
 
         // Details about the bar widget under the mouse
-        HoverCard { id: hover; area: full; allowed: !win.panel }
+        HoverCard { id: hover; area: full; inPanel: win.panel !== ""; z: 5 }
 
         NotificationPopups {
             id: popups

@@ -32,7 +32,8 @@ Item {
         interval: 150
         onTriggered: { calc.running = false; calc.command = ["qalc", "-t", "--", root.term]; calc.running = true; }
     }
-    onTermChanged: { list.currentIndex = 0; if (mode === "=" && term) calcDelay.restart(); }
+    onQueryChanged: list.currentIndex = 0
+    onTermChanged: { if (mode === "=" && !term) answer = ""; if (mode === "=" && term) calcDelay.restart(); }
 
     function score(name, other) {
         const n = name.toLowerCase();
@@ -54,7 +55,9 @@ Item {
             run: () => Quickshell.execDetached(["sh", "-c", 'wl-copy -- "$1"; sleep 0.25; wtype -- "$1"', "sh", e[0]])
         }));
         if (mode === ";") return clips.filter(c => c.toLowerCase().includes(term)).slice(0, 50).map(c => ({
-            name: c.replace(/^\d+\t/, ""), hint: "", icon: "content_paste",
+            // A copied picture is listed as "[[ binary data 120 KiB png 640x480 ]]"
+            name: /\[\[ binary data/.test(c) ? "Picture" : c.replace(/^\d+\t/, ""), hint: (c.match(/binary data (.*?) \]\]/) ?? ["", ""])[1],
+            icon: /\[\[ binary data/.test(c) ? "image" : "content_paste",
             run: () => Quickshell.execDetached(["sh", "-c", 'printf "%s" "$1" | cliphist decode | wl-copy', "sh", c])
         }));
         if (mode === "/") {
@@ -114,13 +117,15 @@ Item {
         }
         return DesktopEntries.applications.values.filter(a => !a.noDisplay)
             .map(a => ({ s: term ? score(a.name, a.genericName + " " + a.keywords.join(" ")) : 1, a }))
-            .filter(x => x.s > 0).sort((x, y) => y.s - x.s || x.a.name.localeCompare(y.a.name))
+            // The best match first, then the ones you open most
+            .filter(x => x.s > 0).sort((x, y) => y.s - x.s || Usage.of(y.a.id) - Usage.of(x.a.id) || x.a.name.localeCompare(y.a.name))
             .map(x => ({ name: x.a.name, hint: x.a.comment || x.a.genericName, image: x.a.icon, run: () => launch(x.a) }));
     }
     function focusWindow(address) {
         Hyprland.dispatch(Hyprland.usingLua ? `hl.dsp.focus({ window = "address:0x${address}" })` : `focuswindow address:0x${address}`);
     }
     function launch(app) {
+        Usage.add(app.id);
         if (app.runInTerminal) Quickshell.execDetached({ command: [Config.apps.terminal, ...app.command], workingDirectory: app.workingDirectory });
         else app.execute();
     }
@@ -170,6 +175,7 @@ Item {
             Keys.onDownPressed: list.incrementCurrentIndex()
             Keys.onUpPressed: list.decrementCurrentIndex()
             Keys.onTabPressed: list.incrementCurrentIndex()
+            Keys.onBacktabPressed: list.decrementCurrentIndex()
             Keys.onEscapePressed: Panels.close()
             onAccepted: root.activate(list.currentIndex)
         }

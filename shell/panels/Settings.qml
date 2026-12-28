@@ -83,7 +83,7 @@ Item {
         signal toggled()
         width: parent?.width ?? 0
         Label { text: sw.label; Layout.fillWidth: true }
-        Button { text: sw.on ? "On" : "Off"; active: sw.on; base: Theme.card; implicitWidth: 60; onClicked: sw.toggled() }
+        Knob { on: sw.on; onToggled: sw.toggled() }
     }
 
     Column {
@@ -92,19 +92,46 @@ Item {
         width: 150
         spacing: 6
         Label { text: "Settings"; font.pixelSize: 22; font.bold: true; bottomPadding: 10 }
-        Repeater {
-            model: [["palette", "Look"], ["dock_to_left", "Bar"], ["widgets", "Widgets"], ["wallpaper", "Desktop"],
-                ["web_asset", "Panels"], ["tune", "System"], ["keyboard", "Keys"]]
-            Button {
-                required property var modelData
-                required property int index
-                width: nav.width; implicitHeight: 40
-                icon: modelData[0]; text: modelData[1]
-                active: root.page === index
-                onClicked: root.page = index
+        Item {
+            width: parent.width; height: list.height
+            // The highlight slides to the chosen page
+            Shaped {
+                width: parent.width; height: 40
+                y: root.page * 44
+                radius: Theme.radius - 2
+                color: Theme.accent
+                Behavior on y { NumberAnimation { duration: Theme.dur(380); easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.spring } }
+            }
+            Column {
+                id: list
+                width: parent.width
+                spacing: 4
+                Repeater {
+                    model: [["palette", "Look"], ["dock_to_left", "Bar"], ["widgets", "Widgets"], ["wallpaper", "Desktop"],
+                        ["web_asset", "Panels"], ["tune", "System"], ["keyboard", "Keys"]]
+                    Item {
+                        id: tab
+                        required property var modelData
+                        required property int index
+                        readonly property bool on: root.page === index
+                        width: nav.width; height: 40
+                        Shaped { anchors.fill: parent; radius: Theme.radius - 2; color: Theme.tint; visible: over.containsMouse && !tab.on }
+                        Icon { id: glyph; x: 14; anchors.verticalCenter: parent.verticalCenter; text: tab.modelData[0]; filled: tab.on; color: tab.on ? Theme.onAccent : Theme.subtext }
+                        Label { anchors { left: glyph.right; leftMargin: 12; verticalCenter: parent.verticalCenter } text: tab.modelData[1]; color: tab.on ? Theme.onAccent : Theme.text; font.weight: tab.on ? Font.DemiBold : Font.Normal }
+                        MouseArea { id: over; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.page = tab.index }
+                    }
+                }
             }
         }
     }
+    // Keys: Tab and Shift+Tab, or up and down, change the page
+    focus: true
+    Component.onCompleted: forceActiveFocus()
+    function step(by) { page = (page + by + pageNames.length) % pageNames.length; }
+    Keys.onDownPressed: step(1)
+    Keys.onUpPressed: step(-1)
+    Keys.onTabPressed: step(1)
+    Keys.onBacktabPressed: step(-1)
     Flickable {
         id: flick
         anchors { left: nav.right; right: parent.right; top: parent.top; bottom: parent.bottom; margins: 18; leftMargin: 24 }
@@ -329,6 +356,7 @@ Item {
         id: systemPage
         Column {
             spacing: 12
+            Component.onCompleted: Brightness.refresh()
             Title { text: "Volume and brightness" }
             RowLayout {
                 width: parent.width

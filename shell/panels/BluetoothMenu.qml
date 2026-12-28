@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import Quickshell.Bluetooth
 import qs.components
 import qs.config
@@ -14,7 +15,7 @@ MenuPage {
     Component.onCompleted: Net.searchUsers++
     Component.onDestruction: Net.searchUsers--
 
-    model: Net.btDevices
+    model: ScriptModel { values: Net.btDevices }
     delegate: ListRow {
         id: row
         required property var modelData

@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import Quickshell.Networking
 import qs.components
 import qs.config
@@ -16,7 +17,8 @@ MenuPage {
     property var asking: null   // the network we need a password for
     property string error: ""
 
-    model: Net.networks
+    // ScriptModel keeps the rows when signal strengths change, so a half-typed password stays
+    model: ScriptModel { values: Net.networks }
     delegate: Column {
         id: entry
         required property var modelData

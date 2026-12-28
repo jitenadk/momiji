@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import Quickshell.Services.Pipewire
 import qs.components
 import qs.config
@@ -44,12 +45,14 @@ ColumnLayout {
             width: parent.width
             spacing: 6
             Heading { text: "Output" }
-            Repeater { model: page.outputs; Device {} }
-            Heading { text: "Input" }
-            Repeater { model: page.inputs; Device { input: true } }
-            Heading { text: "Apps"; visible: page.apps.length > 0 }
+            Slider { Layout.fillWidth: true; Layout.bottomMargin: 4; icon: Audio.icon; value: Audio.muted ? 0 : Audio.volume; text: Audio.muted ? "muted" : Math.round(Audio.volume * 100); onMoved: v => Audio.setVolume(v) }
+            Repeater { model: ScriptModel { values: page.outputs } Device {} }
+            Heading { text: "Input"; topPadding: 12 }
+            Slider { Layout.fillWidth: true; Layout.bottomMargin: 4; visible: Audio.source !== null; icon: Audio.micMuted ? "mic_off" : "mic"; value: Audio.micMuted ? 0 : Audio.micVolume; text: Audio.micMuted ? "muted" : Math.round(Audio.micVolume * 100); onMoved: v => Audio.setMicVolume(v) }
+            Repeater { model: ScriptModel { values: page.inputs } Device { input: true } }
+            Heading { text: "Apps"; topPadding: 12; visible: page.apps.length > 0 }
             Repeater {
-                model: page.apps
+                model: ScriptModel { values: page.apps }
                 RowLayout {
                     required property var modelData
                     Layout.fillWidth: true

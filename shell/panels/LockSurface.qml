@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Effects
 import Quickshell
+import Quickshell.Widgets
 import qs.components
 import qs.config
 import qs.services
@@ -52,7 +53,7 @@ Item {
             spacing: 0
             Label {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: Qt.formatTime(clock.date, Config.appearance.clock24 ? "HH:mm" : "h:mm")
+                text: Qt.formatTime(clock.date, Config.appearance.clock24 ? "HH:mm" : "h:mm AP")
                 font.pixelSize: Math.min(180, root.height * 0.17)
                 font.weight: Font.Light
                 color: Theme.text
@@ -71,10 +72,20 @@ Item {
         Column {
             anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: parent.height * 0.14 }
             spacing: 12
+            // Your picture (~/.face, where other login screens look too), if there is one
+            ClippingRectangle {
+                anchors.horizontalCenter: parent.horizontalCenter
+                visible: face.status === Image.Ready
+                width: 84; height: 84; radius: 42
+                color: "transparent"
+                border { width: 2; color: Qt.alpha(Theme.accent, 0.8) }
+                Image { id: face; anchors.fill: parent; source: "file://" + Quickshell.env("HOME") + "/.face"; sourceSize: Qt.size(168, 168); fillMode: Image.PreserveAspectCrop }
+            }
             Label {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: "Hi, " + Quickshell.env("USER")
-                color: Theme.subtext
+                color: Theme.text
+                font { pixelSize: Theme.fs + 4; weight: Font.DemiBold }
             }
             Rectangle {
                 id: box
@@ -136,6 +147,21 @@ Item {
                 text: root.lock.message
                 color: Theme.error
             }
+        }
+
+        // What's playing, bottom left, with its buttons
+        Row {
+            visible: Player.active !== null
+            anchors { left: parent.left; bottom: parent.bottom; margins: 28 }
+            spacing: 12
+            Cover { width: 52; height: 52; source: Player.active?.trackArtUrl ?? "" }
+            Column {
+                anchors.verticalCenter: parent.verticalCenter
+                Label { width: Math.min(implicitWidth, 260); text: Player.title; font.weight: Font.DemiBold }
+                Label { width: Math.min(implicitWidth, 260); text: Player.artist; color: Theme.subtext; font.pixelSize: Theme.fs - 1 }
+            }
+            Button { anchors.verticalCenter: parent.verticalCenter; icon: Player.active?.isPlaying ? "pause" : "play_arrow"; implicitWidth: 38; implicitHeight: 38; base: Qt.alpha(Theme.bg, 0.5); onClicked: Player.active?.togglePlaying() }
+            Button { anchors.verticalCenter: parent.verticalCenter; icon: "skip_next"; implicitWidth: 38; implicitHeight: 38; base: Qt.alpha(Theme.bg, 0.5); onClicked: Player.active?.next() }
         }
 
         // Battery, bottom right

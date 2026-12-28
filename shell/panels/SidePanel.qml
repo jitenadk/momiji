@@ -37,40 +37,12 @@ Item {
         anchors { fill: parent; margins: 16 }
         spacing: 14
 
-        // Tabs, with a blob that slides to the chosen one
-        Item {
+        Segments {
             Layout.fillWidth: true
             implicitHeight: 46
-            Shaped { anchors.fill: parent; radius: Theme.radius; color: Theme.tint }
-            Shaped {
-                width: parent.width / root.tabs.length - 6
-                height: parent.height - 6
-                y: 3
-                x: 3 + root.index * parent.width / root.tabs.length
-                radius: Theme.radius - 2
-                color: Theme.accent
-                Behavior on x { NumberAnimation { duration: Theme.dur(420); easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.spring } }
-            }
-            Row {
-                anchors.fill: parent
-                Repeater {
-                    model: root.tabs
-                    Item {
-                        required property var modelData
-                        required property int index
-                        readonly property bool on: root.index === index
-                        width: parent.width / root.tabs.length
-                        height: parent.height
-                        Row {
-                            anchors.centerIn: parent
-                            spacing: 6
-                            Icon { text: modelData[1]; size: Theme.fs + 5; color: parent.parent.on ? Theme.onAccent : Theme.subtext; filled: parent.parent.on }
-                            Label { text: modelData[2]; color: parent.parent.on ? Theme.onAccent : Theme.subtext; font.weight: Font.DemiBold; font.pixelSize: Theme.fs - 1; anchors.verticalCenter: parent.verticalCenter }
-                        }
-                        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.tab = modelData[0] }
-                    }
-                }
-            }
+            model: root.tabs.map(t => ({ id: t[0], icon: t[1], text: t[2] }))
+            current: root.tabs[root.index][0]
+            onPicked: id => root.tab = id
         }
 
         Loader {
@@ -113,11 +85,13 @@ Item {
                     icon: Config.notifications.doNotDisturb ? "notifications_off" : "notifications_active"
                     active: Config.notifications.doNotDisturb
                     implicitWidth: 36
+                    tip: active ? "Allow popups" : "Do not disturb"
                     onClicked: Config.notifications.doNotDisturb = !Config.notifications.doNotDisturb
                 }
                 Button { visible: Notifs.all.length > 0; text: "Clear all"; base: Theme.card; implicitHeight: 32; onClicked: Notifs.clear() }
             }
             Flickable {
+                id: inbox
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 contentHeight: list.implicitHeight
@@ -140,21 +114,24 @@ Item {
                                 Label { text: group.modelData.app; font.weight: Font.DemiBold; color: Theme.subtext }
                                 Label { text: group.modelData.items.length; color: Theme.accent; font.family: Theme.mono }
                                 Item { Layout.fillWidth: true }
-                                Button { icon: "close"; implicitWidth: 28; implicitHeight: 28; onClicked: { for (const n of group.modelData.items) n.dismiss(); } }
+                                Button { icon: "close"; tip: "Clear these"; implicitWidth: 28; implicitHeight: 28; onClicked: { for (const n of group.modelData.items) n.dismiss(); } }
                             }
                             Repeater {
-                                model: group.modelData.items
+                                model: ScriptModel { values: group.modelData.items }
                                 NotificationCard { required property var modelData; notif: modelData; width: group.width }
                             }
                         }
                     }
                 }
+                // In the frame, not in the list (which is empty and has no height)
                 Column {
+                    parent: inbox
                     anchors.centerIn: parent
                     visible: Notifs.all.length === 0
                     spacing: 8
-                    Icon { anchors.horizontalCenter: parent.horizontalCenter; text: Config.notifications.doNotDisturb ? "notifications_paused" : "done_all"; size: 52; color: Theme.subtext }
+                    Icon { anchors.horizontalCenter: parent.horizontalCenter; text: Config.notifications.doNotDisturb ? "notifications_paused" : "done_all"; size: 48; color: Theme.accent; opacity: 0.7 }
                     Label { anchors.horizontalCenter: parent.horizontalCenter; text: "All caught up"; color: Theme.subtext }
+                    Label { anchors.horizontalCenter: parent.horizontalCenter; visible: Notifs.quiet; text: "Do not disturb is on"; color: Theme.subtext; opacity: 0.7; font.pixelSize: Theme.fs - 2 }
                 }
             }
         }
@@ -439,7 +416,8 @@ Item {
                         tint: Theme.error
                         implicitWidth: 34; implicitHeight: 30
                         tip: notesColumn.armed ? "Click again to delete the notes" : "Delete the notes"
-                        onClicked: { if (notesColumn.armed) { Notes.set(""); editor.text = ""; } notesColumn.armed = !notesColumn.armed; }
+                        onClicked: { if (notesColumn.armed) { Notes.set(""); editor.text = ""; } notesColumn.armed = !notesColumn.armed; disarm.restart(); }
+                        Timer { id: disarm; interval: 3000; onTriggered: notesColumn.armed = false }     // changed your mind
                     }
                 }
                 Shaped {
@@ -482,42 +460,50 @@ Item {
     Component {
         id: focusPage
         ColumnLayout {
-            spacing: 18
+            spacing: 22
             Heading { text: "Focus" }
+            Item { Layout.fillHeight: true; Layout.maximumHeight: 40 }
             Item {
                 Layout.alignment: Qt.AlignHCenter
-                implicitWidth: 230; implicitHeight: 230
+                implicitWidth: 270; implicitHeight: 270
+                Rectangle { anchors { fill: parent; margins: 22 } radius: width / 2; color: Theme.card }
                 Ring { anchors.fill: parent; value: Focus.progress; smooth: false; thickness: 10; tint: Focus.paused ? Theme.subtext : Theme.accent }
                 Column {
                     anchors.centerIn: parent
-                    Label { anchors.horizontalCenter: parent.horizontalCenter; text: Focus.text; font { family: Theme.mono; pixelSize: 46; weight: Font.Light } }
+                    spacing: 2
+                    Label { anchors.horizontalCenter: parent.horizontalCenter; text: Focus.text; font { family: Theme.mono; pixelSize: 54; weight: Font.Light } }
                     Label {
                         anchors.horizontalCenter: parent.horizontalCenter
-                        text: Focus.running ? "focusing" : Focus.paused ? "paused" : Math.round(Focus.length / 60) + " minutes"
-                        color: Theme.subtext
-                        font { family: Theme.mono; letterSpacing: 3; pixelSize: Theme.fs - 2 }
+                        text: Focus.running ? "focusing" : Focus.paused ? "paused" : "ready"
+                        color: Focus.running ? Theme.accent : Theme.subtext
+                        font { family: Theme.mono; letterSpacing: 3; pixelSize: Theme.fs - 1 }
                     }
                 }
             }
             Row {
                 Layout.alignment: Qt.AlignHCenter
-                spacing: 10
-                Button { icon: "remove"; base: Theme.card; implicitWidth: 46; implicitHeight: 46; onClicked: Focus.add(-5) }
-                Button { icon: Focus.running ? "pause" : "play_arrow"; active: true; implicitWidth: 64; implicitHeight: 64; onClicked: Focus.toggle() }
-                Button { icon: "restart_alt"; base: Theme.card; implicitWidth: 46; implicitHeight: 46; onClicked: Focus.reset() }
-                Button { icon: "add"; base: Theme.card; implicitWidth: 46; implicitHeight: 46; onClicked: Focus.add(5) }
+                spacing: 12
+                component Side: Button { base: Theme.card; implicitWidth: 48; implicitHeight: 48; anchors.verticalCenter: parent.verticalCenter }
+                Side { icon: "remove"; tip: "5 minutes less"; onClicked: Focus.add(-5) }
+                Side { icon: "add"; tip: "5 minutes more"; onClicked: Focus.add(5) }
+                Button {
+                    active: true; implicitWidth: 84; implicitHeight: 64
+                    onClicked: Focus.toggle()
+                    Icon { anchors.centerIn: parent; text: Focus.running ? "pause" : "play_arrow"; size: 34; filled: true; color: Theme.onAccent }
+                }
+                Side { icon: "restart_alt"; tip: "Start over"; onClicked: Focus.reset() }
+                Side { icon: "skip_next"; tip: "Finish now"; opacity: Focus.active ? 1 : 0.35; enabled: Focus.active; onClicked: Focus.finish() }
             }
-            Flow {
+            GridLayout {
                 Layout.fillWidth: true
-                Layout.leftMargin: 10
-                spacing: 6
+                columns: 3; columnSpacing: 8; rowSpacing: 8
                 Repeater {
                     model: [5, 15, 25, 45, 60, 90]
-                    Button { required property int modelData; text: modelData + " min"; base: Theme.card; active: Math.round(Focus.length / 60) === modelData; onClicked: Focus.start(modelData) }
+                    Button { required property int modelData; Layout.fillWidth: true; Layout.preferredWidth: 1; implicitHeight: 42; text: modelData + " min"; base: Theme.card; active: Math.round(Focus.length / 60) === modelData; onClicked: Focus.start(modelData) }
                 }
             }
             Item { Layout.fillHeight: true }
-            Label { Layout.fillWidth: true; text: "Super + Shift + T starts or pauses it from anywhere. A notification tells you when time is up."; color: Theme.subtext; wrapMode: Text.Wrap; font.pixelSize: Theme.fs - 2 }
+            Label { Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; text: "Super + Shift + T starts or pauses it from anywhere"; color: Theme.subtext; wrapMode: Text.Wrap; font.pixelSize: Theme.fs - 2 }
         }
     }
 
@@ -561,13 +547,18 @@ Item {
             }
             InfoRow { Layout.fillWidth: true; icon: "download"; label: "Download"; value: SysInfo.speed(SysInfo.down) }
             InfoRow { Layout.fillWidth: true; icon: "upload"; label: "Upload"; value: SysInfo.speed(SysInfo.up); tint: Theme.secondary }
-            Label { text: "Busiest programs"; font.weight: Font.DemiBold; topPadding: 4 }
+            RowLayout {
+                Layout.topMargin: 6
+                Label { Layout.fillWidth: true; text: "Busiest programs"; font.weight: Font.DemiBold }
+                Label { text: "CPU"; color: Theme.subtext; font.pixelSize: Theme.fs - 2; Layout.preferredWidth: 60; horizontalAlignment: Text.AlignRight }
+                Label { text: "Memory"; color: Theme.subtext; font.pixelSize: Theme.fs - 2; Layout.preferredWidth: 60; horizontalAlignment: Text.AlignRight }
+            }
             Repeater {
                 model: SysInfo.top
                 RowLayout {
                     required property var modelData
                     Layout.fillWidth: true
-                    Label { Layout.fillWidth: true; text: modelData.name }
+                    Label { Layout.fillWidth: true; text: modelData.name; color: Theme.subtext }
                     Label { text: modelData.cpu.toFixed(1) + "%"; font.family: Theme.mono; color: Theme.accent; Layout.preferredWidth: 60; horizontalAlignment: Text.AlignRight }
                     Label { text: modelData.mem.toFixed(1) + "%"; font.family: Theme.mono; color: Theme.secondary; Layout.preferredWidth: 60; horizontalAlignment: Text.AlignRight }
                 }
