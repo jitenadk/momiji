@@ -29,7 +29,6 @@ return {
 
     cursor        = "sweet-cursors",
     cursor_size   = 24,
-    volume_step   = 10,
 
     -- Where things are
     shell         = home .. "/dotfiles/shell",

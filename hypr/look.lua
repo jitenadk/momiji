@@ -40,6 +40,7 @@ hl.config({
         mouse_move_enables_dpms    = true,
         key_press_enables_dpms     = true,
     },
+    ecosystem  = { no_donation_nag = true },   -- no "support Hyprland" popup
     animations = { enabled = true },
 })
 

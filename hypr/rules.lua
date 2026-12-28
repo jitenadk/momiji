@@ -44,7 +44,6 @@ hl.window_rule({ match = { xwayland = true, title = "win[0-9]+" }, no_blur = tru
 rule("class", { "btop" }, { workspace = "special:sysmon" })
 rule("class", { "Spotify|feishin|Cider" }, { workspace = "special:music" })
 rule("class", { "discord|vesktop|equibop|whatsapp" }, { workspace = "special:chat" })
-rule("class", { "todoist|Todoist" }, { workspace = "special:todo" })
 
 -- Wider gaps when a workspace has one window (the shell sets them again in gaps.lua)
 hl.workspace_rule({ workspace = "w[tv1]s[false]", gaps_out = s.gaps_single })
