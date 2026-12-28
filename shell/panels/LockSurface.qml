@@ -31,6 +31,10 @@ Item {
     }
     Connections { target: LockState; function onWokeAtChanged() { root.slowest = 0; root.keyAt = 0; } }
 
+    // Sleep takes the keyboards away and brings them back. Qt then leaves the window inactive and drops
+    // every key until you click the password box, so the box takes the focus back by itself.
+    Timer { interval: 50; repeat: true; running: LockState.locked && !input.activeFocus; onTriggered: input.forceActiveFocus() }
+
     // Colours: the shell's own, or a theme only for this screen (Config.lock.theme)
     property var own: null
     FileView {

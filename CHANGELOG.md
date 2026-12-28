@@ -1,5 +1,8 @@
 # What changed
 
+## 1.0.1 (28 December 2026)
+- After a sleep you can type the password at once: no more clicking the box first
+
 ## 1.0.0 (28 December 2026)
 The first release.
 

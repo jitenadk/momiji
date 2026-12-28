@@ -89,9 +89,8 @@ Singleton {
         redraw.left = 12;
         redraw.restart();
     }
-    // After a sleep, Hyprland can show the old picture and draw nothing new until the mouse moves:
-    // the password you type is taken, but its dots don't show. So for the first seconds, ask it to
-    // draw: move the pointer one pixel and back. Several times, as the screen comes back a bit
+    // After a sleep, Hyprland can show the old picture until something moves. So for the first
+    // seconds, ask it to draw: move the pointer one pixel and back. Several times, as the screen comes back a bit
     // after the wake-up signal.
     Timer {
         id: redraw
