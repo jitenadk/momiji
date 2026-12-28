@@ -26,10 +26,14 @@ if status is-interactive
     abbr gsw 'git switch'
     abbr gb 'git branch'
 
-    # Update the system (and AUR packages, if yay is installed)
-    alias update 'command -q yay; and yay -Syu; or sudo pacman -Syu'
+    # Update the system
+    if command -q yay; alias update 'yay -Syu'
+    else if command -q paru; alias update 'paru -Syu'
+    else if command -q pacman; alias update 'sudo pacman -Syu'
+    else if command -q dnf; alias update 'sudo dnf upgrade'
+    end
     # Reload the shell after editing it
-    alias reshell 'qs -p ~/dotfiles/shell kill; qs -p ~/dotfiles/shell -d'
+    alias reshell 'qs -p (path resolve ~/.config/hypr/../shell) ipc call shell restart'
 
     # Marks each prompt so foot can jump between them (Ctrl+Shift+Z / X)
     function mark_prompt_start --on-event fish_prompt

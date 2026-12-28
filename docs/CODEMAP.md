@@ -1,13 +1,13 @@
 # Where is the code?
 
 This is the map: for everything you see on screen, the file that draws it, and the name
-inside that file to look for. Paths are from the top of the repo (`~/dotfiles`).
+inside that file to look for. Paths are from the top of the repo (`~/momiji`).
 
 ## The fastest way to find anything
 Search for the words you see on screen. Every label is written in the file that shows it:
 
 ```sh
-cd ~/dotfiles
+cd ~/momiji
 grep -rn "Do not disturb" shell/     # which files show that text
 grep -rn "SUPER + N" hypr/           # which file sets that key
 grep -rn "Config.bar.thickness" shell/   # who uses a setting
@@ -38,8 +38,8 @@ In VS Code or Codium, `Ctrl+Shift+F` does the same search, and `Ctrl+P` opens a 
 | What you see | File | Look for |
 |---|---|---|
 | The three floating islands | `shell/components/Island.qml` | `pad` (space inside), the `Glass` it draws, `tuck` (hiding) |
-| Which widgets are on each island, and their order | `~/.config/myshell/settings.json` | `bar.start`, `bar.center`, `bar.end` (or Settings > Widgets) |
-| Height of the islands, gap to the screen edge, which edge | `~/.config/myshell/settings.json` | `bar.thickness`, `bar.gap`, `bar.position` (or Settings > Bar) |
+| Which widgets are on each island, and their order | `~/.config/momiji/settings.json` | `bar.start`, `bar.center`, `bar.end` (or Settings > Widgets) |
+| Height of the islands, gap to the screen edge, which edge | `~/.config/momiji/settings.json` | `bar.thickness`, `bar.gap`, `bar.position` (or Settings > Bar) |
 | The glass surface and its lit edge | `shell/components/Glass.qml` | `fill`, `border`, the `Gradient`, the `RectangularShadow` |
 | The leaf shape (two round corners, two tight) | `shell/config/Theme.qml` | `function corner()`; `shell/components/Shaped.qml` uses it |
 | One widget (a clock, an icon...) | `shell/widgets/<Name>.qml` | one file per widget, the name is the file name |
@@ -102,7 +102,7 @@ Following one key through the files shows how everything connects. `SUPER+Space`
    `shell/panels/AppLauncher.qml` inside.
 
 A click works the same from step 3: a widget calls `Panels.toggle("launcher")`.
-A terminal command too: `qs -p ~/dotfiles/shell ipc call panel toggle launcher`.
+A terminal command too: `qs -p ~/momiji/shell ipc call panel toggle launcher`.
 
 ## How the parts depend on each other
 ```
@@ -120,7 +120,7 @@ the computer   -> services/          --+                --> cards/    (hover car
 | File | What it is | Look for |
 |---|---|---|
 | `hyprland.lua` | The starting point; loads the others in order | `require(...)` |
-| `settings.lua` | **The values you'll change most**: apps, gaps, rounding, blur, keyboard, cursor | every line is one setting |
+| `settings.lua` | The default values: apps, gaps, rounding, blur, keyboard, cursor. Yours go in `~/.config/momiji/hypr.lua` | every line is one setting |
 | `keybinds.lua` | Keys for apps, windows, workspaces, hidden workspaces | `section("Windows")`, then `bind(...)` lines |
 | `shellbinds.lua` | Keys that use the shell: panels, sound, brightness, music, screenshots, lock | `section(...)`, `shell("name")` |
 | `bindtools.lua` | How `bind()` and `section()` work; you don't need to change it | |
@@ -132,21 +132,25 @@ the computer   -> services/          --+                --> cards/    (hover car
 | `autostart.lua` | Programs started at login, the shell among them | the list of commands |
 | `hyprlock.conf`, `hypridle.conf` | The spare lock screen, and when to lock and sleep | |
 | `scripts/screenshot.sh`, `scripts/record.sh` | Screenshots and recording | `case "$1"` |
+| `scripts/lock.sh` | Locks with the shell, or with hyprlock if it isn't running | |
 
 ## Other files
 | Path | What it is |
 |---|---|
 | `shell/shell.qml` | The shell's starting point: makes the windows for each screen, starts the services |
-| `~/.config/myshell/settings.json` | Your settings (not in the repo). Edit and save, and the shell changes at once. The defaults are in `shell/config/Config.qml` |
+| `~/.config/momiji/settings.json` | Your settings (not in the repo). Edit and save, and the shell changes at once. The defaults are in `shell/config/Config.qml` |
 | `shell/themes/*.json` | One colour scheme per file |
 | `shell/data/emoji.tsv` | The emoji the launcher searches |
 | `foot/foot.ini` | The terminal |
 | `fish/config.fish`, `fish/functions/` | The fish shell: abbreviations, the greeting |
 | `fastfetch/config.jsonc` | The system summary shown in a new terminal |
-| `try.sh` | Try the shell inside your current session |
+| `~/.config/momiji/hypr.lua`, `keys.lua`, `extra.lua` | Not in the repo: your own Hyprland values, keys and the rest |
+| `examples/` | What those three start as (`install.sh` copies them) |
+| `shell/assets/momiji.jpg` | The wallpaper until you pick one |
+| `try.sh` | Try the shell inside your current session, in place of the one you have |
 | `rescue.sh` | Unlock a stuck screen, or restart or stop the shell, from another tty |
-| `install.sh` | Link everything into `~/.config` for good (`--undo` goes back) |
-| `~/.local/state/myshell/` | Not in the repo: your notes (`notes.md`), to-do list (`todo.json`) and the terminal colours |
+| `install.sh` | Use it for good: links `hypr` and `foot` into `~/.config` (`--extras`, `--check`, `--deps`, `--undo`) |
+| `~/.local/state/momiji/` | Not in the repo: your notes (`notes.md`), to-do list (`todo.json`) and the terminal colours |
 
 ## Every shell file
 The first comment in each file says what it is; this list is those comments.
@@ -266,18 +270,18 @@ The first comment in each file says what it is; this list is those comments.
 | `Gaps.qml` | Window gaps: runs hypr/gaps.lua with where the bar is, whether it is hidden, and game mode. |
 | `Hover.qml` | The hover card: which bar widget the mouse is on, and what card it shows. Widgets ask for one with components/HoverTip.qml; panels/HoverCard.qml draws it. |
 | `Idle.qml` | Lock and turn the screen off after a while without input (Settings > System). Keep awake, and apps playing video, hold both off. |
-| `Ipc.qml` | Commands for the terminal, scripts and keybinds: qs -p ~/dotfiles/shell ipc call <target> <function> List them all: qs -p ~/dotfiles/shell ipc show |
+| `Ipc.qml` | Commands for the terminal, scripts and keybinds: `qs -p ~/momiji/shell ipc call <target> <function>`; `... ipc show` lists them |
 | `LockState.qml` | Whether the screen is locked (kept across shell restarts), and whether the lock screen is really up. Set locked = true to lock; panels/Lock.qml does the rest. |
 | `Logind.qml` | Locks before the computer sleeps (holds a delay sleep inhibitor, lets go once the lock is up), on `loginctl lock-session`, and again after a crash while locked (logind's LockedHint). |
 | `Net.qml` | Wi-Fi, wired and Bluetooth state, plus the lists the menus show |
-| `Notes.qml` | The side panel's notes, kept in ~/.local/state/myshell/notes.md |
-| `Todo.qml` | The side panel's to-do list, kept in ~/.local/state/myshell/todo.json, and where the Notes tab is split. An unreadable file is kept as todo.json.bad. |
+| `Notes.qml` | The side panel's notes, kept in ~/.local/state/momiji/notes.md |
+| `Todo.qml` | The side panel's to-do list, kept in ~/.local/state/momiji/todo.json, and where the Notes tab is split. An unreadable file is kept as todo.json.bad. |
 | `Notifs.qml` | Receives notifications from apps. popups: the ones on screen now. all: every one kept. |
 | `Osd.qml` | Volume or brightness just changed: the middle island shows it for a moment. While the pointer is on it, it stays, and you can scroll or click to change it. Turn it off in Settings > System (controls.osd). |
 | `Panels.qml` | Which panel is open, and on which screen. Only one is open at a time. |
 | `Player.qml` | The music or video app playing now (any app that supports MPRIS), with its title and artist. |
 | `Power.qml` | Power profiles, through power-profiles-daemon or tuned-ppd: only the ones the computer has (`choices`), the firmware's own mode (`firmware`), why performance is held back (`degraded`); warns when a pick doesn't take. Auto (Config.power.auto) picks one by itself: on battery, or the battery low, saver; plugged in, balanced; game mode, or busy while plugged in, performance. |
-| `Shortcuts.qml` | What Hyprland keybinds can trigger: hl.dsp.global("myshell:<name>"). The keys themselves are in hypr/shellbinds.lua (and hypr/keybinds.lua for the rest). |
+| `Shortcuts.qml` | What Hyprland keybinds can trigger: hl.dsp.global("momiji:<name>"). The keys themselves are in hypr/shellbinds.lua (and hypr/keybinds.lua for the rest). |
 | `SysInfo.qml` | CPU, memory, disk, temperature, network speed, uptime and the busiest programs. Reads /proc only while something on screen shows it (users > 0). |
 | `Toggles.qml` | Quick settings that aren't saved: keep awake, game mode, recording. And the night light: hyprsunset, eased over hyprctl |
 | `Usage.qml` | How often you open each app from the launcher, so the ones you use come first |

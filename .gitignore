@@ -5,5 +5,5 @@
 .qmlls.ini
 hypr/scheme/
 
-# Your own settings live in ~/.config/myshell/settings.json, not here
+# Your own settings live in ~/.config/momiji, not here
 shell/settings.json

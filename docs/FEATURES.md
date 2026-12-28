@@ -84,7 +84,7 @@ Every way of changing them moves by one **step** (5% by default; Settings > Syst
 | Mute | `SUPER+SHIFT+M`, the mute key, or click the speaker | |
 | Scroll | on the speaker in Status, or the Volume widget | on the battery in Status, or the Brightness widget |
 | Sliders | control center, Settings > System | control center, Settings > System |
-| Terminal | `qs -p ~/dotfiles/shell ipc call volume set 40` | `... ipc call brightness set 70` |
+| Terminal | `qs -p ~/momiji/shell ipc call volume set 40` | `... ipc call brightness set 70` |
 
 When either changes, the middle island shows the **level strip**. Point at it and it stays:
 scroll on it, click or drag along it to set the level, click the icon to mute. Settings > System
@@ -105,7 +105,7 @@ A symbol at the start switches what it searches:
 | `#` | open windows; Enter goes to it | `SUPER+Tab` |
 | `?` | the web (DuckDuckGo) in your browser | |
 
-How often you open each app is counted in `~/.local/state/myshell/apps.json`, on this computer only;
+How often you open each app is counted in `~/.local/state/momiji/apps.json`, on this computer only;
 delete the file to start over.
 
 While it's open, another mode's key switches to it, and the same key again closes it.
@@ -173,7 +173,7 @@ power-profiles-daemon: check with `powerprofilesctl`. From a script: `ipc call p
 Without performance, auto uses balanced where it would use performance.
 
 ## Game mode
-The control center, or `qs -p ~/dotfiles/shell ipc call toggle gameMode`. While it's on:
+The control center, or `qs -p ~/momiji/shell ipc call toggle gameMode`. While it's on:
 - **Hyprland**: no animations, blur, shadows, rounding or gaps, and full-screen games go
   straight to the screen (direct scanout).
 - **The shell**: no animations, no system polling (the SysMon numbers stop), do not disturb (only
@@ -184,7 +184,7 @@ The control center, or `qs -p ~/dotfiles/shell ipc call toggle gameMode`. While 
   after. Out of the box that's only file indexers. Add others yourself, like `codium`; the shell
   never pauses your apps on its own, since you may want Discord or music while you play.
 
-- **gamemode** (Feral's, `pacman -S gamemode lib32-gamemode`): the shell asks for it, so it sets
+- **gamemode** (Feral's; package `gamemode`, and `lib32-gamemode` on Arch): the shell asks for it, so it sets
   the CPU, GPU and disk scheduling for games.
 
 Turning it off puts everything back.
@@ -205,7 +205,7 @@ Slides in from the side (Settings > Panels: left or right, and its width). Four 
 - **Inbox**: notifications grouped by app. The × clears one app's, Clear all clears every one.
 - **Notes**: a to-do list on top and your notes below. Drag the handle between them to give
   either more room (double-click it to reset). Both stay on this computer and save by themselves.
-  - **To do**, saved to `~/.local/state/myshell/todo.json`: type a task and press Enter. Tick
+  - **To do**, saved to `~/.local/state/momiji/todo.json`: type a task and press Enter. Tick
     the circle when it's done: it moves under **Done** with a line through it, and the bar under
     the heading fills up. Click a task's text to change it (Enter keeps it, Esc undoes it, empty
     deletes it); point at it for the × to delete it. The ✓✓ button clears the done ones. A task
@@ -214,7 +214,7 @@ Slides in from the side (Settings > Panels: left or right, and its width). Four 
     Delete removes, ↑ at the top goes back to the field.
     From a script: `ipc call todo add "Buy milk"`, `list`, `done 2` (ticks the second),
     `clearDone`.
-  - **Notes**, saved to `~/.local/state/myshell/notes.md`: plain text, saved as you type, and
+  - **Notes**, saved to `~/.local/state/momiji/notes.md`: plain text, saved as you type, and
     at once when the panel closes.
 - **Focus**: a countdown timer (5 to 90 minutes). It notifies you when done, and shows on the bar while running.
   −/+ change it by 5 minutes, and ⏭ finishes early.
@@ -274,7 +274,7 @@ The colours also go to:
 - **Window borders**: Hyprland's active and inactive border, at once and after every reload
   (Settings > Look, "Window borders take the theme's colour"). Hyprland draws them only if the
   border size is above 0: `border` in `hypr/settings.lua`.
-- **New foot terminals**, through `~/.local/state/myshell/foot-colors.ini`. This needs our
+- **New foot terminals**, through `~/.local/state/momiji/foot-colors.ini`. This needs our
   `foot.ini` (`./install.sh`); under `./try.sh`, foot still uses your old config.
 
 GTK and Qt apps keep their own theme.
@@ -308,7 +308,7 @@ too, on the lock screen and on every tty (Arch: 3 wrong in a row, 10 minutes; `d
 `unlock_time` in `/etc/security/faillock.conf`). The lock screen warns before the last try and
 says how long is left. Waiting is enough; trying again doesn't help.
 
-**Stuck?** `Ctrl+Alt+F3`, log in, and run `~/dotfiles/rescue.sh`: it unlocks the screen
+**Stuck?** `Ctrl+Alt+F3`, log in, and run `~/momiji/rescue.sh`: it unlocks the screen
 (`rescue.sh restart` starts the shell again, `rescue.sh stop` stops it, which also ends
 `./try.sh`). Then `Ctrl+Alt+F1` goes back. `loginctl unlock-session <id>` works as well.
 
@@ -361,7 +361,7 @@ bar moves or hides.
 
 ## Terminal commands
 The shell answers commands, for scripts or your own keys:
-`qs -p ~/dotfiles/shell ipc call <target> <command> [value]`. `qs -p ~/dotfiles/shell ipc show` lists them.
+`qs -p ~/momiji/shell ipc call <target> <command> [value]`. `qs -p ~/momiji/shell ipc show` lists them.
 
 | Target | Commands |
 |---|---|
@@ -379,7 +379,7 @@ The shell answers commands, for scripts or your own keys:
 | `recording` | `started`, `stopped` (record.sh tells the shell) |
 
 Hyprland keys can also call the shell directly, which is faster:
-`hl.dsp.global("myshell:<name>")`, written `shell("<name>")` in `hypr/shellbinds.lua`.
+`hl.dsp.global("momiji:<name>")`, written `shell("<name>")` in `hypr/shellbinds.lua`.
 The names are in `shell/services/Shortcuts.qml`: launcher, notifications, clipboard, emoji, windows, dashboard,
 commands, control, sidebar, keys, settings, session, bar, quiet, wallpapers, wallpaperNext, wallpaperRandom, focusTimer,
 clearNotifications, volumeUp, volumeDown, brightnessUp, brightnessDown, mediaToggle, mediaNext,

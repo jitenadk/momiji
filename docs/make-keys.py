@@ -2,7 +2,7 @@
 """Writes docs/KEYS.md from the keys Hyprland has right now.
 
 Run it after adding or changing a key in hypr/keybinds.lua or hypr/shellbinds.lua:
-    python3 ~/dotfiles/docs/make-keys.py
+    python3 ~/momiji/docs/make-keys.py
 It reads `hyprctl binds -j`, so the keys must be loaded (save the file, or press
 "Load the keys again" in Settings > Keys). Keys without text are left out.
 Extra arguments go to hyprctl, e.g. `-i 1` for another Hyprland instance.

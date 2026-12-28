@@ -11,8 +11,8 @@ The other docs say *what* is where. This one says *how* to change it, step by st
 | this file | How to change things, how QML works, what to do when something breaks |
 
 ## The loop: change, save, look
-1. Run `./try.sh` in a terminal and leave it open. Errors and `console.log` show there.
-2. Open the file in your editor (`codium ~/dotfiles`).
+1. Watch for errors in a terminal: `qs -p ~/momiji/shell log -f` (not installed yet? `./try.sh` shows them itself).
+2. Open the folder in your editor (`code ~/momiji`).
 3. Change something and **save**. The shell reloads by itself within a second.
    For Hyprland files (`hypr/*.lua`), see [Keys](#keys) below.
 4. Broken? The terminal names the file and line, like `@widgets/Clock.qml[24:13]: ...`.
@@ -61,7 +61,7 @@ Icon names come from https://fonts.google.com/icons (use the name in lowercase w
 ## Recipes
 
 ### Make the bar taller, move it, change the gap
-Settings > Bar, or in `~/.config/myshell/settings.json`:
+Settings > Bar, or in `~/.config/momiji/settings.json`:
 ```json
 "bar": { "thickness": 44, "gap": 10, "position": "bottom" }
 ```
@@ -155,7 +155,7 @@ Switch { icon: "dark_mode"; title: "Dark"; active: Config.appearance.theme === "
    `mypanel: { w: 400, h: 300, item: mine }` to its `panels:`, and
    `Component { id: mine; MyPanel {} }` next to the other `Component`s.
 3. Open it with `Panels.toggle("mypanel")`, a key (below), or
-   `qs -p ~/dotfiles/shell ipc call panel toggle mypanel`.
+   `qs -p ~/momiji/shell ipc call panel toggle mypanel`.
 
 ### Change the animations
 Settings > Look: speed (0 turns them off) and motion (bouncy or calm). The curves are
@@ -193,46 +193,52 @@ bind("SUPER + U", "brightnessctl s 100%", "Full brightness", { locked = true })
 ```
 - Keys are joined with `+`: `SUPER`, `CTRL`, `ALT`, `SHIFT`, then the key: a letter, `Return`,
   `Space`, `Tab`, `Escape`, `Slash`, `bracketleft`, `F1`, `Print`, `mouse:272` (left button)...
-  To learn a key's name, install `wev` (`sudo pacman -S wev`), run it and press the key.
+  To learn a key's name, install `wev`, run it and press the key.
 - Flags: `locked = true` works on the lock screen too, `repeating = true` repeats while held.
 - `shell("name")` calls the shell; the names are in `shell/services/Shortcuts.qml`. For a new one,
   add a line there: `Key { name: "greet"; onPressed: Panels.toggle("control") }`.
 - Changing what a key does: change its line. A key bound twice keeps the last one.
 
-Save. With `install.sh`, Hyprland reloads by itself. With `./try.sh`, Hyprland runs Caelestia's
-config and doesn't watch these files, so run `hyprctl reload` (or press "Load the keys again" in
-Settings > Keys); the shell then loads ours again. Check the file before logging out:
-`Hyprland --verify-config --config ~/dotfiles/hypr/hyprland.lua`.
-Then update [KEYS.md](KEYS.md): `python3 ~/dotfiles/docs/make-keys.py`.
+Save, and Hyprland reloads by itself (or run `hyprctl reload`, or press "Load the keys again" in
+Settings > Keys). Check the file before logging out:
+`Hyprland --verify-config --config ~/momiji/hypr/hyprland.lua`.
+Then update [KEYS.md](KEYS.md): `python3 ~/momiji/docs/make-keys.py`.
 
-**Inside Caelestia's session** (with `./try.sh`), Hyprland runs Caelestia's config. The shell
-loads all of our keys over it after every reload, so `SUPER+/` shows them all. Settings > Keys
+**Only for you?** Put the line in `~/.config/momiji/keys.lua` instead. It loads last, so it replaces
+Momiji's key, and updates never touch it. `bind`, `section`, `shell` and `settings` are ready to use there.
+
+**While you try Momiji** (`./try.sh`), Hyprland still runs your own config. The shell loads
+Momiji's keys over it after every reload, so `SUPER+/` shows them all. Settings > Keys
 can limit that to the shell's own keys.
 
 ## When something breaks
-- Read the `./try.sh` terminal. The first error is usually the real one.
-- `console.log("here", value)` prints to that terminal.
+- Read the log: `qs -p ~/momiji/shell log`. The first error is usually the real one.
+- `console.log("here", value)` prints there too.
 - Saving a file with an error leaves the old shell running; fix it and save again.
 - A widget that fails shows nothing and prints `Bar widget failed to load: Name`.
 - Keys not working: open `SUPER+/`; if the key isn't there, press "Load the keys again" in
-  Settings > Keys, and look for errors with `hyprctl eval 'dofile("'$HOME'/dotfiles/hypr/keybinds.lua")'`.
-- Everything stuck: `SUPER+CTRL+ALT+R` restarts the shell (it keeps the lock screen up if locked), or run `./try.sh` again.
-- Stuck on the lock screen, or anywhere: `Ctrl+Alt+F3`, log in, `~/dotfiles/rescue.sh` (FEATURES.md, Lock screen).
+  Settings > Keys, and look for errors with `hyprctl eval 'dofile("'$HOME'/momiji/hypr/keybinds.lua")'`.
+- Everything stuck: `SUPER+CTRL+ALT+R` restarts the shell (it keeps the lock screen up if locked).
+- Stuck on the lock screen, or anywhere: `Ctrl+Alt+F3`, log in, `~/momiji/rescue.sh` (FEATURES.md, Lock screen).
 - Hyprland's "lock screen died" screen: `SUPER+ALT+L` brings up hyprlock in its place.
 - `git diff` shows what you changed; `git restore <file>` throws that file's changes away.
 
-## Save your work to GitHub
+## Save your work, and share it
 ```sh
-cd ~/dotfiles
+cd ~/momiji
 git status                  # what changed
 git add -A
 git commit -m "Add a greeting widget"
-git push
 ```
 Commit after each small change that works, so there's always a good version to go back to.
 For a big experiment, use a branch: `git switch -c my-idea` (and `git switch main` to go back).
 
-Never put passwords or API keys in these files: the repo is public.
+To keep your version online, or offer a change to Momiji: press *Fork* on GitHub, push your branch
+to the fork, and open a pull request.
+
+**What belongs where:** anything true for everyone goes in this repo. Anything about you or your computer
+(apps, screens, city, wallpaper, your own keys) goes in `~/.config/momiji/`, and notes and to-dos are in
+`~/.local/state/momiji/`; neither is ever part of the repo. Never put passwords or keys in these files.
 
 ## Keep the docs right
 When you add something, add a line to the doc it belongs in:

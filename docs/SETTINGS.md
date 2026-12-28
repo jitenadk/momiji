@@ -4,14 +4,14 @@ Every setting the shell has, its default, and what it does.
 
 ## Three ways to change a setting
 1. **The Settings panel** (`SUPER+K`, or the gear in the control center). Changes apply at once and are saved.
-2. **`~/.config/myshell/settings.json`**. Edit and save; the shell picks it up at once. It is outside the
+2. **`~/.config/momiji/settings.json`**. Edit and save; the shell picks it up at once. It is outside the
    repo, so it stays on this computer and is never pushed. The shell makes it the first time it runs. A setting you never
    changed may not be in the file yet: add it in its group, like `"bar": { "thickness": 44 }`.
-3. **From a terminal**, for a few of them: `qs -p ~/dotfiles/shell ipc call theme set nord`,
+3. **From a terminal**, for a few of them: `qs -p ~/momiji/shell ipc call theme set nord`,
    `... ipc call bar position left` (all commands: [FEATURES.md](FEATURES.md#terminal-commands)).
 
 If `settings.json` has a mistake (a missing comma), the shell keeps the last good settings and
-prints the error in the `./try.sh` terminal.
+prints the error in its log (`qs -p ~/momiji/shell log`).
 
 ## Add a setting of your own
 Every setting is one line in `shell/config/Config.qml`, inside its group:
@@ -28,9 +28,20 @@ onto the page you want. The tables below are made from the comments in `Config.q
 so a comment after the line documents it.
 
 ## Hyprland's settings
-Window gaps, rounding, borders, blur, the keyboard layout, the touchpad, the cursor and the
-apps the keys open are not here: they are in `hypr/settings.lua`, one per line. Save it and
-Hyprland reloads.
+Window gaps, rounding, borders, blur, the keyboard layout, the touchpad, the cursor and the apps the
+keys open are not here. Their defaults are in `hypr/settings.lua`, one per line. To change one, put it in
+**`~/.config/momiji/hypr.lua`** (yours, outside the repo):
+
+```lua
+return {
+    browser  = "firefox",
+    keyboard = "us,de",
+    gaps_out = 6,
+}
+```
+Save it and run `hyprctl reload`. Without a choice of yours, the apps are the first ones installed from a list.
+Your own keys go in `keys.lua` beside it, and screens, window rules and programs at login in `extra.lua`.
+A mistake in one of them shows a notification with the line, and the defaults are used.
 
 # All shell settings
 
@@ -39,7 +50,7 @@ In the panel: Settings > Look
 
 | Setting | Default | What it does |
 |---|---|---|
-| `theme` | `"mocha"` | A file in themes/, or "wallpaper" |
+| `theme` | `"momiji"` | A file in themes/, or "wallpaper" |
 | `font` | `"Google Sans Flex"` | Any installed font |
 | `fontSize` | `13` | Pixels; everything else scales from it |
 | `rounding` | `16` | Corner radius of islands, panels and buttons |
@@ -74,7 +85,7 @@ In the panel: Settings > Desktop
 | Setting | Default | What it does |
 |---|---|---|
 | `enabled` | `true` | Draw the wallpaper (off: another program draws it) |
-| `path` | `""` | The picture now |
+| `path` | `""` | The picture now; empty = Momiji's own |
 | `folder` | `"~/Pictures/Wallpapers"` | Where next/random wallpaper picks from |
 | `clock` | `true` | A clock on the desktop |
 | `transition` | `"grow"` | How a new one comes in: grow (a circle from the middle), fade, slide |
@@ -222,14 +233,14 @@ In the panel: Settings > Keys
 
 | Setting | Default | What it does |
 |---|---|---|
-| `all` | `true` | Load every key in hypr/keybinds.lua, not only the shell's (hypr/shellbinds.lua). Matters while Hyprland runs another setup's config, like Caelestia's. |
+| `all` | `true` | Load every key in hypr/keybinds.lua, not only the shell's (hypr/shellbinds.lua). Matters while Hyprland runs another setup's config (./try.sh). |
 
 ## `session`
 In the panel: Settings > System
 
 | Setting | Default | What it does |
 |---|---|---|
-| `logout` | `"uwsm stop"` | Log out. Commands the power menu runs |
+| `logout` | `uwsm stop`, or Hyprland's own exit without uwsm | Log out. Commands the power menu runs |
 | `suspend` | `"systemctl suspend"` | Sleep |
 | `reboot` | `"systemctl reboot"` | Restart |
 | `shutdown` | `"systemctl poweroff"` | Shut down |
