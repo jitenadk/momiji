@@ -1,3 +1,4 @@
+# What a new terminal says (fastfetch/config.jsonc). Small windows and terminals inside editors stay quiet
 function fish_greeting
-    command -q fastfetch; and fastfetch --key-padding-left 5
+    type -q fastfetch; and test "$COLUMNS" -ge 60 -a "$LINES" -ge 16; and fastfetch
 end
