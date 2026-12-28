@@ -1,0 +1,37 @@
+# What Momiji uses: program | Arch package | group | what it is for
+# Groups: needed (can't do without), optional (one feature each), extras (the terminal, ./install.sh --extras)
+# A program written as font:Name is a font. (AUR) after a package: it is there, not in Arch's own repositories.
+# momiji --update compares this list with the one you have: it installs what was added, and removes what was
+# taken out, but only if Momiji installed it.
+hyprctl | hyprland | needed | the desktop itself
+qs | quickshell | needed | draws the shell
+hyprlock | hyprlock | needed | the spare lock screen
+gdbus | glib2 | needed | locks before sleep
+notify-send | libnotify | needed | messages
+wl-copy | wl-clipboard | needed | copying
+hypridle | hypridle | optional | locks and turns the screen off by itself
+cliphist | cliphist | optional | clipboard history
+foot | foot | optional | the terminal (or your own: ~/.config/momiji/hypr.lua)
+brightnessctl | brightnessctl | optional | screen brightness
+wpctl | wireplumber | optional | sound keys
+grim | grim | optional | screenshots
+slurp | slurp | optional | choosing an area
+swappy | swappy | optional | editing screenshots
+hyprpicker | hyprpicker | optional | colour picker
+gpu-screen-recorder | gpu-screen-recorder | optional | screen recording
+jq | jq | optional | screen recording
+hyprsunset | hyprsunset | optional | night light
+matugen | matugen | optional | colours from the wallpaper
+qalc | libqalculate | optional | the launcher's calculator
+wtype | wtype | optional | typing emoji
+powerprofilesctl | power-profiles-daemon | optional | power profiles
+xdg-user-dir | xdg-user-dirs | optional | your Pictures and Videos folders
+git | git | optional | momiji --update
+font:Material Symbols Rounded | ttf-material-symbols-variable-git (AUR) | optional | every icon: without it you see words instead
+font:JetBrainsMono Nerd Font | ttf-jetbrains-mono-nerd | optional | the terminal
+font:Google Sans Flex | ttf-google-sans-flex-variable (AUR) | optional | the shell's text (any font works: Settings > Look)
+font:Anurati | - | optional | the lock screen's day (docs/FEATURES.md, Lock screen)
+fish | fish | extras | the terminal's shell
+starship | starship | extras | the prompt
+fastfetch | fastfetch | extras | the welcome
+eza | eza | extras | a nicer ls

@@ -28,6 +28,10 @@ local vars = {
     XCURSOR_SIZE                        = s.cursor_size,
     XCURSOR_THEME                       = s.cursor,
 }
+-- The momiji command is in ~/.local/bin, which isn't on every system's PATH
+local path, bin = os.getenv("PATH") or "", (os.getenv("HOME") or "") .. "/.local/bin"
+if not (":" .. path .. ":"):find(":" .. bin .. ":", 1, true) then vars.PATH = path .. ":" .. bin end
+
 for name, value in pairs(vars) do
     if value ~= "" then hl.env(name, tostring(value)) end
 end

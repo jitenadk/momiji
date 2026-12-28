@@ -1,0 +1,102 @@
+#!/usr/bin/env bash
+# The momiji command.
+#   momiji --update     get the newest version: shows what changed, installs packages it now needs, removes
+#                       ones it no longer needs (only those Momiji installed), and restarts the shell
+#   momiji --rollback   go back to the version before the last update
+#   momiji --version    which version you have
+#   momiji --check      what is missing on this computer
+#   momiji --restart    start the shell again
+#   momiji --log        the shell's log (add -f to follow it)
+#   momiji --rescue     unlock a stuck screen (from another tty)
+#   momiji --uninstall  put back what you had before Momiji
+#   momiji ipc ...      talk to the shell: momiji ipc show lists everything it can do
+set -e
+here="$(dirname "$(dirname "$(realpath "$0")")")"                # the version this command belongs to
+home="${XDG_DATA_HOME:-$HOME/.local/share}/momiji"               # where Momiji is installed
+state="${XDG_STATE_HOME:-$HOME/.local/state}/momiji"
+source="${MOMIJI_SOURCE:-https://github.com/jitenadk/momiji}"    # where updates come from
+src="${XDG_CACHE_HOME:-$HOME/.cache}/momiji/repo"
+
+version() { echo "$(cat "$1/VERSION" 2>/dev/null || echo unknown)"; }
+# Package names in a packages file, without extras if you don't use them
+names() {
+    awk -F'|' -v extras="$([ -e "$state/extras" ] && echo 1)" '!/^ *#/ && NF >= 4 {
+        gsub(/^ +| +$/, "", $2); gsub(/ /, "", $3); sub(/ \(AUR\)$/, "", $2)
+        if ($2 != "-" && ($3 != "extras" || extras)) print $2 }' "$1" 2>/dev/null | sort -u
+}
+
+update() {
+    command -v git >/dev/null || { echo "Updating needs git."; exit 1; }
+    local old new before after gone mine=() p linked=false
+    before="$(mktemp)"; trap 'rm -f "$before"' EXIT
+    [ -e "$here/packages" ] && cat "$here/packages" > "$before"
+    echo "Looking for a new version..."
+    if [ -L "$home" ]; then     # installed with --link: update that folder itself
+        linked=true; src="$(realpath "$home")"
+        if [ -n "$(git -C "$src" status --porcelain)" ]; then echo "$src has changes of yours. Commit them first (or git stash), then update."; exit 1; fi
+        old="$(git -C "$src" rev-parse HEAD)"
+        git -C "$src" fetch -q || { echo "Couldn't reach $source. Are you online?"; exit 1; }
+        new="$(git -C "$src" rev-parse '@{u}')"
+    else
+        old="$(cat "$home/.commit" 2>/dev/null || true)"
+        if [ -d "$src/.git" ] && [ "$(git -C "$src" remote get-url origin)" = "$source" ]; then
+            git -C "$src" fetch -q origin main || { echo "Couldn't reach $source. Are you online?"; exit 1; }
+        else
+            rm -rf "$src"; mkdir -p "$(dirname "$src")"
+            git clone -q --branch main "$source" "$src" || { echo "Couldn't download $source. Are you online?"; exit 1; }
+        fi
+        new="$(git -C "$src" rev-parse origin/main)"
+    fi
+    if [ "$old" = "$new" ] || { [ -n "$old" ] && git -C "$src" merge-base --is-ancestor "$new" "$old" 2>/dev/null; }; then
+        echo "You have the newest version: Momiji $(version "$here") (${old:0:7})."; return
+    fi
+    if $linked; then git -C "$src" merge -q --ff-only "$new" || { echo "Your folder and GitHub went different ways: merge them yourself in $src."; exit 1; }
+    else git -C "$src" checkout -q -B main "$new"; git -C "$src" clean -qfd; fi
+
+    echo "Momiji $(version "$here") (${old:0:7}) -> $(cat "$src/VERSION") (${new:0:7})"
+    if [ -n "$old" ] && git -C "$src" cat-file -e "$old" 2>/dev/null; then
+        echo "New:"; git -C "$src" log --reverse --format='  - %s' "$old..$new" | tail -20
+    fi
+    # Packages the new version needs. The installer stops by itself if one it can't do without is missing
+    after="$src/packages"
+    if [ -n "$(comm -13 <(names "$before") <(names "$after"))" ]; then
+        echo; echo "Packages it now uses:"
+        "$src/install.sh" --deps || echo "Not everything was installed. momiji --check shows what is missing."
+    fi
+    echo; "$src/install.sh" --refresh
+    # Packages it no longer uses: only ones Momiji itself installed. pacman keeps what other programs need
+    gone="$(comm -23 <(names "$before") <(names "$after"))"
+    for p in $gone; do
+        pacman -Qq "$p" >/dev/null 2>&1 || continue
+        if grep -qxF "$p" "$state/packages" 2>/dev/null; then mine+=("$p")
+        else echo "Momiji no longer uses $p. You had it before Momiji, so it stays."; fi
+    done
+    if [ -n "${mine[*]}" ]; then
+        echo; echo "Momiji no longer uses these, and installed them itself: ${mine[*]}"
+        for p in "${mine[@]}"; do
+            if sudo pacman -Rs "$p"; then sed -i "/^$p\$/d" "$state/packages"; else echo "$p stays."; fi
+        done
+    fi
+}
+
+rollback() {
+    [ -e "$home.previous/shell/shell.qml" ] && ! [ -L "$home" ] || { echo "There is no version before this one."; exit 1; }
+    mv "$home" "$home.swap"; mv "$home.previous" "$home"; mv "$home.swap" "$home.previous"
+    "$home/install.sh" --refresh
+}
+
+main() {
+    case "${1:-}" in
+        --update|update|-u) update ;;
+        --rollback|rollback) rollback ;;
+        --version|version|-v) echo "Momiji $(version "$here") ($(cut -c1-7 "$here/.commit" 2>/dev/null || git -C "$here" rev-parse --short HEAD))" ;;
+        --check|check) "$here/install.sh" --check ;;
+        --restart|restart) qs -p "$home/shell" ipc call shell restart ;;
+        --log|log) shift; qs -p "$home/shell" log "$@" ;;
+        --rescue|rescue) shift; "$here/rescue.sh" "$@" ;;
+        --uninstall|uninstall) "$here/install.sh" --undo ;;
+        ipc) shift; if [ "${1:-show}" = show ]; then qs -p "$home/shell" ipc show; else [ "$1" = call ] && shift; qs -p "$home/shell" ipc call "$@"; fi ;;
+        *) sed -n '3,/^set -e/{/^#/s/^# \?//p}' "$0" ;;
+    esac
+}
+main "$@"; exit      # read whole before it runs: an update replaces this file
