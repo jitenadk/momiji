@@ -15,4 +15,6 @@ Singleton {
     property bool preview: false
     // The lock screen is really on screen (the compositor said so). Set by panels/Lock.qml.
     property bool secure: false
+    // When the computer last woke up (ms). Set by services/Logind.qml.
+    property real wokeAt: 0
 }

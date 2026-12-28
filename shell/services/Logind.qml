@@ -85,5 +85,25 @@ Singleton {
         grab();
         // Screen back on, in case it was turned off for idling before the sleep
         Hyprland.dispatch(Hyprland.usingLua ? `hl.dsp.dpms({ action = "on" })` : "dpms on");
+        LockState.wokeAt = Date.now();
+        redraw.left = 12;
+        redraw.restart();
+    }
+    // After a sleep, Hyprland can show the old picture and draw nothing new until the mouse moves:
+    // the password you type is taken, but its dots don't show. So for the first seconds, ask it to
+    // draw: move the pointer one pixel and back. Several times, as the screen comes back a bit
+    // after the wake-up signal.
+    Timer {
+        id: redraw
+        property int left: 0
+        interval: 300; repeat: true; triggeredOnStart: true
+        onTriggered: {
+            if (left-- <= 0) { stop(); return; }
+            if (Hyprland.usingLua) Quickshell.execDetached(["hyprctl", "eval",
+                "local p = hl.get_cursor_pos(); if p then "
+                + "hl.dispatch(hl.dsp.cursor.move({ x = p.x > 0 and p.x - 1 or p.x + 1, y = p.y })); "
+                + "hl.dispatch(hl.dsp.cursor.move({ x = p.x, y = p.y })) end"]);
+            else Hyprland.dispatch("forcerendererreload");
+        }
     }
 }

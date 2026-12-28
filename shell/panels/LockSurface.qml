@@ -16,6 +16,21 @@ Item {
     readonly property var set: Config.lock
     SystemClock { id: clock; precision: SystemClock.Minutes }
 
+    // For the first 30 seconds after a sleep, measure how long a key takes to show, and write the
+    // slowest to the log (qs log). Only the time: nothing about the password.
+    property real keyAt: 0
+    property real slowest: 0
+    Connections {
+        target: root.Window.window
+        enabled: root.keyAt > 0
+        function onFrameSwapped() {
+            const took = Date.now() - root.keyAt;
+            root.keyAt = 0;
+            if (took > root.slowest) { root.slowest = took; console.info("Lock screen after a sleep: slowest key so far took", took, "ms to show"); }
+        }
+    }
+    Connections { target: LockState; function onWokeAtChanged() { root.slowest = 0; root.keyAt = 0; } }
+
     // Colours: the shell's own, or a theme only for this screen (Config.lock.theme)
     property var own: null
     FileView {
@@ -195,7 +210,7 @@ Item {
                     clip: true
                     focus: true         // stays on during a check, so no key is lost
                     text: root.lock.password
-                    onTextEdited: { root.lock.password = text; root.lock.message = ""; }
+                    onTextEdited: { if (!root.keyAt && Date.now() - LockState.wokeAt < 30000) root.keyAt = Date.now(); root.lock.password = text; root.lock.message = ""; }
                     onAccepted: root.lock.submit()
                     Keys.onEscapePressed: root.lock.clearBox()
                     Keys.onPressed: e => { if (e.key === Qt.Key_CapsLock) capsSoon.restart(); e.accepted = false; }
