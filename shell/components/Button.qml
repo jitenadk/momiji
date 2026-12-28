@@ -10,7 +10,7 @@ Shaped {
     property color tint: Theme.text
     property color base: "transparent"
     readonly property color fg: active ? Theme.onAccent : tint
-    property string tip: ""             // shown when you point at it (on the bar)
+    property string tip: ""             // shown when you point at it (on the bar or in a panel)
     property Component tipCard: null    // or a whole card (see cards/)
     signal clicked()
     signal rightClicked()

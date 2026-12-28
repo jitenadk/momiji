@@ -9,8 +9,9 @@ import qs.services
 Item {
     id: root
     required property Item area            // what to place it in (the window's content)
-    property bool allowed: true
-    readonly property bool on: Hover.target !== null && Hover.window === QsWindow.window && allowed && Config.hover.enabled
+    // Inside an open panel it is a small tip right under (or above) the button instead
+    property bool inPanel: false
+    readonly property bool on: Hover.target !== null && Hover.window === QsWindow.window && Config.hover.enabled
     readonly property string edge: Config.bar.position
     readonly property bool vertical: Config.vertical
     readonly property real gap: 10
@@ -24,13 +25,14 @@ Item {
     }
     Connections { target: Hover; function onTargetChanged() { root.measure(); } }
 
-    readonly property real w: content.implicitWidth + 28
-    readonly property real h: content.implicitHeight + 24
+    readonly property real w: content.implicitWidth + 2 * content.x
+    readonly property real h: content.implicitHeight + 2 * content.y
     readonly property real island: Config.bar.gap + Config.bar.thickness + gap
     function clampX(v) { return Math.max(gap, Math.min(area.width - w - gap, v)); }
     function clampY(v) { return Math.max(gap, Math.min(area.height - h - gap, v)); }
-    readonly property real tx: edge === "left" ? island : edge === "right" ? area.width - island - w : clampX(at.x + at.width / 2 - w / 2)
-    readonly property real ty: edge === "top" ? island : edge === "bottom" ? area.height - island - h : clampY(at.y + at.height / 2 - h / 2)
+    readonly property bool below: at.y + at.height + 8 + h < area.height - gap
+    readonly property real tx: inPanel ? clampX(at.x + at.width / 2 - w / 2) : edge === "left" ? island : edge === "right" ? area.width - island - w : clampX(at.x + at.width / 2 - w / 2)
+    readonly property real ty: inPanel ? (below ? at.y + at.height + 8 : at.y - h - 8) : edge === "top" ? island : edge === "bottom" ? area.height - island - h : clampY(at.y + at.height / 2 - h / 2)
 
     // It slides in from the bar's side and settles with a small spring
     property real away: on ? 0 : 10
@@ -51,14 +53,14 @@ Item {
     Behavior on opacity { NumberAnimation { duration: Theme.dur(180) } }
     Behavior on scale { NumberAnimation { duration: Theme.dur(300); easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.spring } }
 
-    Glass { anchors.fill: parent; radius: Theme.radius + 2; shadow: 0.8 }
+    Glass { anchors.fill: parent; radius: root.inPanel ? 12 : Theme.radius + 2; shadow: 0.8; fill: root.inPanel ? Theme.surfaceHigh : Theme.glass }
     HoverHandler { onHoveredChanged: Hover.overCard = hovered }
     Item {
         anchors.fill: parent
         clip: true
         Loader {
             id: content
-            x: 14; y: 12
+            x: root.inPanel ? 10 : 14; y: root.inPanel ? 6 : 12
             sourceComponent: Hover.card ?? tip
         }
     }

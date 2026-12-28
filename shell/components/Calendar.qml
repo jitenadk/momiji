@@ -1,7 +1,7 @@
 import QtQuick
 import qs.config
 
-// A month grid, weeks starting on Monday. Arrows change the month.
+// A month grid, weeks starting on Monday. Arrows or scrolling change the month; click its name for today.
 Column {
     id: root
     property date shown: new Date()
@@ -16,7 +16,7 @@ Column {
     spacing: 6
     Row {
         width: parent.width
-        Label { width: parent.width - 68; text: Qt.formatDate(root.shown, "MMMM yyyy"); font.bold: true; leftPadding: 4 }
+        Label { width: parent.width - 68; text: Qt.formatDate(root.shown, "MMMM yyyy"); font.bold: true; leftPadding: 4; TapHandler { onTapped: root.shown = new Date() } }
         Button { implicitWidth: 30; implicitHeight: 26; icon: "chevron_left"; onClicked: root.move(-1) }
         Button { implicitWidth: 30; implicitHeight: 26; icon: "chevron_right"; onClicked: root.move(1) }
     }
@@ -43,5 +43,5 @@ Column {
             }
         }
     }
-    MouseArea { width: parent.width; height: 0; onWheel: e => root.move(e.angleDelta.y > 0 ? -1 : 1) }
+    WheelHandler { onWheel: e => root.move(e.angleDelta.y > 0 ? -1 : 1) }
 }

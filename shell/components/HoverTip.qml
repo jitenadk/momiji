@@ -10,6 +10,7 @@ Item {
     property string text: ""
     readonly property var win: QsWindow.window
     anchors.fill: parent
+    z: 1        // over the click areas, which would keep the hover to themselves (clicks still go through)
     HoverHandler {
         enabled: tip.card !== null || tip.text !== ""
         onHoveredChanged: hovered ? Hover.enter(tip.parent, tip.win, tip.card, tip.text) : Hover.leave(tip.parent)

@@ -16,7 +16,7 @@ Singleton {
     // One animation for all of them: Behaviors on many colours of a singleton crash Qt.
     property var was: c
     property real blend: 1
-    NumberAnimation { id: blending; target: root; property: "blend"; from: 0; to: 1; duration: 800; easing.type: Easing.InOutQuad }
+    NumberAnimation { id: blending; target: root; property: "blend"; from: 0; to: 1; duration: root.dur(800); easing.type: Easing.InOutQuad }
     function setColors(next) {
         root.was = { bg, surface, surfaceHigh, text, subtext, accent, onAccent, secondary, error };
         root.c = next;
@@ -36,7 +36,9 @@ Singleton {
     readonly property color secondary: mix("secondary")
     readonly property color error: mix("error")
     // Islands and panels: see-through, so Hyprland's blur shows (rules.lua blurs above 40% alpha)
-    readonly property color glass: Qt.alpha(bg, Math.max(0.45, 0.76 * Config.appearance.opacity))
+    // A light theme needs thicker glass: dark text over a dark wallpaper can't be read otherwise
+    readonly property bool light: bg.hslLightness > 0.5
+    readonly property color glass: Qt.alpha(bg, Math.min(1, Math.max(light ? 0.84 : 0.45, 0.76 * Config.appearance.opacity)))
     readonly property color panel: glass
     readonly property color stroke: Qt.alpha(text, 0.09)     // the thin edge on glass
     readonly property color tint: Qt.alpha(text, 0.06)       // hover and quiet backgrounds
@@ -101,6 +103,11 @@ Singleton {
         const on = h(c.accent), off = h(c.surfaceHigh);
         Quickshell.execDetached(["hyprctl", "eval", `hl.config({ general = { col = { active_border = "${on}", inactive_border = "${off}" } }, `
             + `group = { col = { border_active = "${on}", border_inactive = "${off}" } } })`]);
+    }
+    // The switch in Settings > Look: on paints them, off gives Hyprland's own colours back
+    Connections {
+        target: Config.appearance
+        function onBordersChanged() { Config.appearance.borders ? root.paintBorders() : Quickshell.execDetached(["hyprctl", "reload"]); }
     }
     Connections {
         target: Hyprland

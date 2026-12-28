@@ -6,6 +6,7 @@ Shaped {
     id: root
     property real value: 0   // 0..1
     property string icon: ""
+    property string text: ""  // shown at the far end, like "40"
     signal moved(real v)
     implicitHeight: 38
     implicitWidth: 200
@@ -24,13 +25,20 @@ Shaped {
         }
         // A small grip at the end
         Rectangle {
-            visible: root.height >= 24
+            visible: root.height >= 24 && !(root.text && fill.width > root.width - 52)
             anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
             width: 4; height: parent.height * 0.42; radius: 2
             color: Qt.alpha(Theme.onAccent, 0.55)
         }
     }
     Icon { x: Math.max(9, (root.height - width) / 2); anchors.verticalCenter: parent.verticalCenter; size: Math.min(18, root.height - 8); visible: root.icon && root.height >= 24; text: root.icon; color: Theme.onAccent; filled: true }
+    Label {
+        visible: root.text
+        anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
+        text: root.text
+        font { family: Theme.mono; pixelSize: Theme.fs - 1 }
+        color: fill.width > root.width - width - 24 ? Theme.onAccent : Theme.subtext
+    }
     MouseArea {
         id: area
         anchors.fill: parent
