@@ -97,13 +97,16 @@ A symbol at the start switches what it searches:
 
 | Type | Searches | Its own key |
 |---|---|---|
-| (nothing) | apps, by name, description and keywords | `SUPER+Space` |
+| (nothing) | apps, by name, description and keywords; the ones you open most come first | `SUPER+Space` |
 | `/` | the command palette: every command, under headings (below) | `SUPER+SHIFT+Space` |
 | `;` | clipboard history; Enter copies it again | `SUPER+V` |
 | `=` | calculator, like `=12*7` or `=5 km to mi`; Enter copies the answer | |
 | `:` | emoji; Enter types it where you were, and copies it | `SUPER+.` |
 | `#` | open windows; Enter goes to it | `SUPER+Tab` |
 | `?` | the web (DuckDuckGo) in your browser | |
+
+How often you open each app is counted in `~/.local/state/myshell/apps.json`, on this computer only;
+delete the file to start over.
 
 While it's open, another mode's key switches to it, and the same key again closes it.
 
@@ -125,15 +128,17 @@ Add your own command in `shell/panels/AppLauncher.qml` (`const cmds = [`):
 
 ## Control center (`SUPER+A`)
 Opens from the last island:
-- **Toggles**: Wi-Fi and Bluetooth (the arrow opens their lists), microphone, quiet (do not
+- **Tiles**, each with its state: Wi-Fi and Bluetooth (the arrow opens their lists), microphone, quiet (do not
   disturb), night light, keep awake, game mode, hide the bar.
-- **Power**: Auto, Saver, Balanced, Performance, and why it is on the one it is ([below](#power-profiles)).
-- **Sliders**: volume, brightness. The microphone level shows while the microphone is on, and
+- **Power**: one row to slide between Auto, Saver, Balanced, Performance, and why it is on the one it is ([below](#power-profiles)).
+- **Sliders**, with their level at the end: volume, brightness. The microphone level shows while the microphone is on, and
   the night-light warmth while the night light is on.
 - **Quick actions**: screenshot an area, record, pick a colour, the wallpaper picker, side panel, key list, lock.
 - **Music**, and the latest **notifications** with Clear.
 - **Pages**: Wi-Fi (join a network, with a password box), Bluetooth (pair, connect, forget),
-  sound (speakers, microphone, each app's volume).
+  sound (volume and microphone level, which speakers and microphone, each app's volume).
+
+Point at a button without a label and a small tip says what it does.
 
 Bluetooth: if the radio is switched off at the hardware level (rfkill "soft blocked", which an
 airplane key leaves behind), turning it on unblocks it first.
@@ -171,7 +176,8 @@ Without performance, auto uses balanced where it would use performance.
 The control center, or `qs -p ~/dotfiles/shell ipc call toggle gameMode`. While it's on:
 - **Hyprland**: no animations, blur, shadows, rounding or gaps, and full-screen games go
   straight to the screen (direct scanout).
-- **The shell**: no animations, no system polling (the SysMon numbers stop), do not disturb, and the
+- **The shell**: no animations, no system polling (the SysMon numbers stop), do not disturb (only
+  while it's on; your own setting isn't touched), and the
   screen won't lock or sleep.
 - **Power**: performance (Settings > System can turn that part off).
 - **Programs you list** (Settings > System > Game mode, `gameMode.pause`) are paused and carry on
@@ -190,7 +196,9 @@ start them with `gamemoderun`: in Steam, a game's Properties > Launch options:
 it stays on until you turn it off.
 
 ## Dashboard (`SUPER+SHIFT+A`, or click the clock)
-Time and weather, the month's calendar (arrows change the month), music, and the computer's health.
+Time and weather with the next three days; the month's calendar (arrows or scrolling change the
+month, clicking its name goes back to today); music, with a line you can click to jump in the song;
+and the computer's health as four rings (click them for the System tab).
 
 ## Side panel (`SUPER+N`)
 Slides in from the side (Settings > Panels: left or right, and its width). Four tabs:
@@ -209,12 +217,15 @@ Slides in from the side (Settings > Panels: left or right, and its width). Four 
   - **Notes**, saved to `~/.local/state/myshell/notes.md`: plain text, saved as you type, and
     at once when the panel closes.
 - **Focus**: a countdown timer (5 to 90 minutes). It notifies you when done, and shows on the bar while running.
+  −/+ change it by 5 minutes, and ⏭ finishes early.
   `SUPER+SHIFT+T` starts or pauses it.
 - **System**: CPU and memory graphs, temperature, disk, network, uptime, and the busiest programs.
 
 ## Notifications
 New ones slide in at a corner (Settings > Panels: which corner, how long, how many at once).
-Pointing at one holds it. Click to dismiss. All of them stay in the inbox until cleared.
+Pointing at one holds it. Click to dismiss; if the app gave it a main action (opening the message,
+say), the click does that too. Each shows how long ago it came. Urgent ones, like an almost empty
+battery, stay until you dismiss them. All of them stay in the inbox until cleared.
 **Do not disturb** (`SUPER+SHIFT+N`) stops the popups; they still go to the inbox.
 `SUPER+CTRL+N` clears them all.
 
@@ -278,7 +289,8 @@ off sends the plain colours back. If a hyprsunset is already running, the shell 
 Check it by hand: `hyprctl hyprsunset temperature`.
 
 ## Lock screen (`SUPER+L`)
-The wallpaper, softly blurred, with the time, the date, the battery and a password box. A wrong
+The wallpaper, softly blurred, with the time, the date, the battery, what's playing (with pause and
+next), your picture if there is one at `~/.face`, and a password box. A wrong
 password shakes the box. It checks your password the same way your login does (`/etc/pam.d/login`).
 If the shell isn't running, `SUPER+L` opens hyprlock instead; `SUPER+ALT+L` always does.
 Settings > System can lock and turn the screen off after some idle minutes (off by default).
@@ -296,6 +308,10 @@ If the shell restarts while locked, the new one keeps the lock screen up. If it 
 starts again, it locks again at once (logind remembers the session was locked). Either way you
 don't get Hyprland's "lock screen died" screen, and the computer isn't left open. If it ever
 shows anyway, `SUPER+ALT+L` brings up hyprlock in its place.
+
+## Power menu (`SUPER+Esc`)
+Lock, sleep, log out, restart, shut down. The last three ask "Sure?": click again, or press Enter
+again. By keyboard: arrows or `Tab` to move, `Enter` to choose, `Esc` to close.
 
 ## Screenshots and recording
 | Keys | Does | Saved to |

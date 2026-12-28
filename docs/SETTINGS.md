@@ -43,7 +43,7 @@ In the panel: Settings > Look
 | `font` | `"Google Sans Flex"` | Any installed font |
 | `fontSize` | `13` | Pixels; everything else scales from it |
 | `rounding` | `16` | Corner radius of islands, panels and buttons |
-| `opacity` | `1.0` | Glass thickness, 0.5 (clear) to 1.3 (solid) |
+| `opacity` | `1.0` | Glass thickness, 0.5 (clear) to 1.3 (solid). Light themes stay thick enough to read |
 | `animationSpeed` | `1.0` | 0 = off, 2 = twice as fast |
 | `clock24` | `true` | False = 3:04 PM |
 | `shape` | `"leaf"` | Leaf (two round corners, two tight), round, square |
@@ -195,7 +195,7 @@ In the panel: Settings > System
 
 | Setting | Default | What it does |
 |---|---|---|
-| `quiet` | `true` | Do not disturb while it's on |
+| `quiet` | `true` | Do not disturb while it's on (your own setting isn't changed) |
 | `performance` | `true` | The performance power profile (when auto is on) |
 | `auto` | `true` | Turn on by itself while a game asks gamemode (gamemoderun, Steam...) |
 | `pause` | `["baloo_file", "baloo_file_extractor", "localsearch-3", "tracker-miner-fs-3"]` | Programs to pause (stop) while it's on, then carry on after. Only your own. |

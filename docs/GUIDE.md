@@ -140,9 +140,9 @@ name makes a new heading, where its first line is). `keep: true` means the launc
 while the command opens a panel. Type `/` (or press `SUPER+SHIFT+Space`) to see it.
 
 ### Add a toggle to the control center
-In `shell/panels/ControlCenter.qml`, next to the other `Toggle { }` lines:
+In `shell/panels/ControlCenter.qml`, next to the other `Switch { }` lines:
 ```qml
-Toggle { icon: "dark_mode"; text: "Dark"; active: Config.appearance.theme === "mocha"; onClicked: Config.appearance.theme = "mocha" }
+Switch { icon: "dark_mode"; title: "Dark"; active: Config.appearance.theme === "mocha"; onClicked: Config.appearance.theme = "mocha" }
 ```
 
 ### Change a panel's size, or which island it grows from

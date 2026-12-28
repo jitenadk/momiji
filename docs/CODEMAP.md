@@ -82,7 +82,8 @@ Every panel grows out of an island. Which island and how big is set in one place
 ### Inside the control center (`shell/panels/ControlCenter.qml`)
 | What | Look for |
 |---|---|
-| The toggle buttons (Wi-Fi, Bluetooth, Quiet, Night light...) | `Toggle {` and `MenuToggle {` lines |
+| The tiles (Wi-Fi, Bluetooth, Quiet, Night light...) | `Switch {` lines; `menu: true` adds the arrow. Their looks: `shell/components/Tile.qml` |
+| The power row | `Segments {` |
 | The sliders (volume, brightness, microphone, warmth) | `Slider {` lines |
 | The round quick-action buttons | `Action {` lines: `icon` and `run` |
 | What the toggles actually do | `shell/services/Toggles.qml` |
@@ -215,7 +216,7 @@ The first comment in each file says what it is; this list is those comments.
 | `Lock.qml` | The lock screen. One surface per monitor; they share one password check. |
 | `LockSurface.qml` | What one monitor shows while locked: wallpaper, time and date, password box |
 | `MenuPage.qml` | A control center page: back arrow, title, on/off switch, then a list |
-| `NotificationCard.qml` | One notification: icon or picture, app, title, text and its buttons. Click to dismiss. Used by the popups and the side panel. |
+| `NotificationCard.qml` | One notification: icon or picture, app, title, how long ago, text and its buttons. Click runs its main action and dismisses it. Used by the popups and the side panel. |
 | `NotificationPopups.qml` | New notifications slide in from the side and wait; hovering pauses them |
 | `OsdPeek.qml` | What the middle island shows when volume or brightness changes (when: services/Osd.qml). Point at it to keep it; scroll or click on the bar to change the level, click the icon to mute. |
 | `ReservedSpace.qml` | Invisible strips that keep windows from covering the bar. A hidden bar keeps no space, so windows grow into it. |
@@ -231,20 +232,24 @@ The first comment in each file says what it is; this list is those comments.
 | File | What it is |
 |---|---|
 | `Button.qml` | A rounded clickable area. Put anything inside, or just set icon/text. |
-| `Calendar.qml` | A month grid, weeks starting on Monday. Arrows change the month. |
+| `Calendar.qml` | A month grid, weeks starting on Monday. Arrows or scrolling change the month; click its name for today. |
+| `Cover.qml` | A picture cut to rounded corners, with an icon while there is none (album covers) |
 | `Glass.qml` | The see-through, lit-edge surface that islands, panels and popups are made of |
 | `Graph.qml` | A small filled line graph of values from 0 to 1, newest on the right |
-| `HoverTip.qml` | Put inside a bar widget: pointing at the widget shows a card under it. Set card (any component) for details, or just text for a short tip. |
+| `HoverTip.qml` | Put inside a widget or button: pointing at it shows a card (or a small tip) next to it. Set card (any component) for details, or just text for a short tip. |
 | `Icon.qml` | An icon from the Material Symbols font: text is the icon's name, like "wifi". Names: https://fonts.google.com/icons |
 | `InfoRow.qml` | icon label ................ value (used in hover cards and the side panel) |
 | `Island.qml` | One floating island of the bar. It holds widgets, and can stretch into a panel (open) or into a wider strip for a moment (peek, used for volume). It places itself: align = start, center or end along the bar's edge. |
 | `Keycap.qml` | One key, drawn like a keyboard key |
+| `Knob.qml` | An on/off switch |
 | `Label.qml` | Text in the shell's font, size and colour. Use it instead of Text. |
 | `ListRow.qml` | One entry in a menu list: icon, title, subtitle, and buttons on the right |
 | `Pill.qml` | Capsule that groups things on the bar and follows the bar's direction. |
 | `Ring.qml` | A progress ring. value from 0 to 1 fills it clockwise from the top. |
+| `Segments.qml` | A row of choices with one highlight that slides to the chosen one (the side panel's tabs, the power row) |
 | `Shaped.qml` | A rectangle in the shell's shape (Theme.shape): set radius, the corners follow. flip mirrors the shape left to right, for things on the other side of the screen. |
 | `Slider.qml` | A rounded bar you drag or scroll. The filled part follows smoothly. |
+| `Tile.qml` | A control center switch: icon, name and state. With menu: true, also an arrow that opens its list |
 
 ### shell/services/
 
@@ -271,6 +276,7 @@ The first comment in each file says what it is; this list is those comments.
 | `Shortcuts.qml` | What Hyprland keybinds can trigger: hl.dsp.global("myshell:<name>"). The keys themselves are in hypr/shellbinds.lua (and hypr/keybinds.lua for the rest). |
 | `SysInfo.qml` | CPU, memory, disk, temperature, network speed, uptime and the busiest programs. Reads /proc only while something on screen shows it (users > 0). |
 | `Toggles.qml` | Quick settings that aren't saved: keep awake, game mode, recording. And the night light: hyprsunset, eased over hyprctl |
+| `Usage.qml` | How often you open each app from the launcher, so the ones you use come first |
 | `Wallpapers.qml` | The pictures in the wallpaper folder, and stepping through them |
 | `Weather.qml` | Weather from Open-Meteo (free, no account). Only the city name you set is sent. |
 
