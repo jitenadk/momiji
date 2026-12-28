@@ -1,11 +1,11 @@
 -- Gaps around windows. The shell runs this (shell/services/Gaps.qml) at start, after every
--- Hyprland reload, and when the bar moves or hides or game mode changes, with myshell_bar set.
+-- Hyprland reload, and when the bar moves or hides or game mode changes, with momiji_bar set.
 -- The bar's edge gets a small gap (s.bar_gap: the bar has its own space above that), the other
 -- edges s.gaps_out, or s.gaps_single when a workspace has one window. A hidden bar leaves no
 -- space, so windows grow into it. Game mode: no gaps at all.
 local here = debug.getinfo(1, "S").source:match("^@(.*/)")
 local s = dofile(here .. "settings.lua")
-local bar = myshell_bar or {}
+local bar = momiji_bar or {}
 
 local function gaps(n)
     if bar.gaming then return 0 end

@@ -108,6 +108,17 @@ local function app_space(name, classes, command)
         if command then hl.dispatch(hl.dsp.exec_cmd(command, { workspace = "special:" .. name })) end
     end
 end
-bind("CTRL + SHIFT + Escape", app_space("sysmon", { "btop" }, "foot -a btop btop"), "System monitor")
-bind("SUPER + D", app_space("chat", { "discord", "vesktop", "webcord" }, "discord"), "*Chat (Discord)")
+bind("CTRL + SHIFT + Escape", app_space("sysmon", { "btop" }, s.terminal == "foot" and "foot -a btop btop" or s.terminal .. " -e btop"), "System monitor")
+bind("SUPER + D", app_space("chat", { "discord", "vesktop", "webcord", "equibop", "legcord" }, s.first({ "discord", "vesktop", "equibop", "legcord", "webcord" })), "*Chat (Discord)")
 bind("SUPER + M", app_space("music", { "spotify", "feishin", "youtube-music", "tidal-hifi" }), "*Music")
+
+-- Yours, last so they win: ~/.config/momiji/keys.lua (a start: examples/keys.lua)
+local mine = io.open(s.mine .. "keys.lua")
+if mine then
+    mine:close()
+    local tools = { bind = bind, section = section, shell = function(name) return hl.dsp.global("momiji:" .. name) end, settings = s }
+    local run, why = loadfile(s.mine .. "keys.lua", "t", setmetatable(tools, { __index = _G }))
+    local ok = false
+    if run then ok, why = pcall(run) end
+    if not ok then hl.exec_cmd("notify-send -u critical 'Momiji: a mistake in your keys' '" .. tostring(why):gsub("'", "") .. "'") end
+end

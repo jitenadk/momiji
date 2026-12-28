@@ -1,8 +1,8 @@
 local s = require("settings")
 local accent, surface = "rgb(" .. s.accent .. ")", "rgb(" .. s.surface .. ")"
 
--- Any monitor: best mode, placed automatically
-hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1 })
+-- Any monitor: best mode, placed automatically. One of its own: ~/.config/momiji/extra.lua
+hl.monitor({ output = "", mode = "preferred", position = "auto", scale = s.scale })
 
 hl.config({
     general = {
@@ -21,7 +21,7 @@ hl.config({
     group = {
         col = { border_active = accent, border_inactive = surface },
         groupbar = {
-            font_family    = "Rubik",
+            font_family    = "sans-serif",
             font_size      = 13,
             height         = 25,
             gradients      = true,

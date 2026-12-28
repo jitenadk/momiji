@@ -6,5 +6,16 @@ require("env")
 require("look")
 require("input")
 require("rules")
-require("keybinds")
+require("keybinds")     -- and your own keys: ~/.config/momiji/keys.lua
 require("autostart")
+
+-- Anything else of yours, last so it wins: screens, window rules, programs to start
+local s = require("settings")
+local f = io.open(s.mine .. "extra.lua")
+local problem = s.problem
+if f then
+    f:close()
+    local ok, why = pcall(dofile, s.mine .. "extra.lua")
+    if not ok then problem = tostring(why) end
+end
+if problem then hl.exec_cmd("sleep 2; notify-send -u critical 'Momiji: a mistake in your settings' '" .. problem:gsub("'", "") .. "'") end

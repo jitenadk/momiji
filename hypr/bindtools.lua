@@ -12,7 +12,7 @@ local M = {}
 
 -- Hyprland drops a key only when its modifiers are written in the same order as when it was
 -- bound ("CTRL + SUPER + Right" is not "SUPER + CTRL + Right"), so try every order. Without
--- this, another setup's key (Caelestia's, under ./try.sh) stays and both run.
+-- this, another setup's key (under ./try.sh) stays and both run.
 local function unbind_all(key)
     local parts = {}
     for p in key:gmatch("[^+]+") do parts[#parts + 1] = p:match("^%s*(.-)%s*$") end

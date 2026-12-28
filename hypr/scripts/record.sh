@@ -6,7 +6,7 @@ if pkill -INT -f '^gpu-screen-recorder '; then
     notify-send -a Recorder "Recording saved" "In Videos/Recordings"
     exit
 fi
-dir="$(xdg-user-dir VIDEOS)/Recordings"
+dir="$(xdg-user-dir VIDEOS 2>/dev/null || echo "$HOME/Videos")/Recordings"
 mkdir -p "$dir"
 args=(-f 60 -o "$dir/$(date +%Y-%m-%d_%H-%M-%S).mp4")
 monitor="$(hyprctl monitors -j | jq -r '.[] | select(.focused).name')"

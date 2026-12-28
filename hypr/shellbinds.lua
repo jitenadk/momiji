@@ -8,7 +8,7 @@ local K = dofile(here .. "bindtools.lua")
 local bind, section, locked, both = K.bind, K.section, K.locked, K.both
 
 -- Something in our shell; the names are in shell/services/Shortcuts.qml
-local function shell(name) return hl.dsp.global("myshell:" .. name) end
+local function shell(name) return hl.dsp.global("momiji:" .. name) end
 
 -- How the keys are arranged (the same for keybinds.lua):
 --   SUPER + key            open or do the main thing
@@ -67,6 +67,6 @@ bind("SUPER + SHIFT + C", "hyprpicker -a", "Pick a colour from the screen")
 section("Lock and power")
 -- Our lock screen, or hyprlock if the shell isn't running.
 -- SUPER+ALT+L brings up hyprlock if the lock screen ever fails.
-bind("SUPER + L", "qs -p " .. s.shell .. " ipc call lock lock || pidof hyprlock || hyprlock", "*Lock", locked)
+bind("SUPER + L", s.scripts .. "/lock.sh", "*Lock", locked)
 bind("SUPER + ALT + L", "pidof hyprlock || hyprlock", "Lock with hyprlock (spare)", locked)
 bind("SUPER + SHIFT + L", "systemctl suspend", "Sleep", locked)  -- the shell locks first (services/Logind.qml)

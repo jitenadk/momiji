@@ -3,6 +3,7 @@ local s = require("settings")
 hl.config({
     input = {
         kb_layout      = s.keyboard,
+        kb_variant     = s.keyboard_variant,
         repeat_delay   = 250,
         repeat_rate    = 35,
         focus_on_close = 1,

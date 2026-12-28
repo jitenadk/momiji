@@ -2,7 +2,7 @@
 # screenshot.sh screen|area|area-live|edit   Saves to Pictures/Screenshots and copies it.
 # "area" and "edit" freeze the screen while you choose; "area-live" doesn't.
 set -e
-dir="$(xdg-user-dir PICTURES)/Screenshots"
+dir="$(xdg-user-dir PICTURES 2>/dev/null || echo "$HOME/Pictures")/Screenshots"
 file="$dir/$(date +%Y-%m-%d_%H-%M-%S).png"
 mkdir -p "$dir"
 pick() {
