@@ -40,18 +40,22 @@ Press `SUPER + /` for every key.
 ## Install it
 ```sh
 ./install.sh             # Hyprland and foot config, and the shell
-./install.sh --extras    # the same, plus the fish and fastfetch config
+./install.sh --extras    # the same, plus the terminal: fish, a small prompt, and a welcome
 ```
 Then log out, and log in to Hyprland.
 
-It links `hypr` and `foot` from this folder into `~/.config`, so keep the folder. **Nothing of yours is
-deleted**: what was there is kept as `*.before-momiji`, and `./install.sh --undo` puts it back.
+Momiji is copied to `~/.local/share/momiji`, and `~/.config/hypr` and `~/.config/foot` are links to it. **You can
+delete the folder you downloaded.** Nothing of yours is deleted: what was there is kept as `*.before-momiji`, and
+`~/.local/share/momiji/install.sh --undo` puts it back.
 
 **Coming from another shell?** Your old Hyprland config is set aside with its autostart, so the
 old shell doesn't start. If something starts on its own as a service, the installer tells you how to turn it off.
 Move your screens, keys and window rules into the files below.
 
-**Update:** `git pull`. Your own settings aren't in this folder, so updates never touch them.
+**Update:** `git pull && ./install.sh` in the folder you downloaded, or download it again and run `./install.sh`. It shows at once.
+Your own settings are elsewhere, so updates never touch them, and the version before is kept in `~/.local/share/momiji.previous`.
+
+**Want to change Momiji's code?** `./install.sh --link` uses your folder itself, so every save shows at once.
 
 ## Make it yours
 | File | What for |
@@ -81,8 +85,8 @@ The rule: `SUPER` opens or does the thing, `SHIFT` is its other version or moves
 and places the window, `CTRL` is music, recording and the system. All of them: [docs/KEYS.md](docs/KEYS.md).
 
 ## If something goes wrong
-- **The screen is stuck:** `Ctrl+Alt+F3`, log in, `~/momiji/rescue.sh`. It unlocks the screen and says how to get back.
-- **The desktop won't start:** `Ctrl+Alt+F3`, log in, `~/momiji/install.sh --undo`.
+- **The screen is stuck:** `Ctrl+Alt+F3`, log in, `~/.local/share/momiji/rescue.sh`. It unlocks the screen and says how to get back.
+- **The desktop won't start:** `Ctrl+Alt+F3`, log in, `~/.local/share/momiji/install.sh --undo`.
 - **Icons show as words:** the Material Symbols font is missing. `./install.sh --check` lists it.
 - **It crashes after an update:** Quickshell must match your Qt version. Reinstall it.
 - More: [docs/GUIDE.md](docs/GUIDE.md#when-something-breaks).
@@ -91,7 +95,7 @@ and places the window, `CTRL` is music, recording and the system. All of them: [
 - **Hyprland with Lua configs** (made and tested with 0.57) and **Quickshell** 0.3.2 or newer.
 - hyprlock, wl-clipboard, libnotify, and glib2.
 - Optional, each for one feature: hypridle, cliphist, brightnessctl, matugen, hyprsunset, libqalculate, grim,
-  slurp, swappy, hyprpicker, gpu-screen-recorder, jq, wtype, power-profiles-daemon, a polkit agent, foot.
+  slurp, swappy, hyprpicker, gpu-screen-recorder, jq, wtype, power-profiles-daemon, a polkit agent, foot; and for `--extras` fish, starship, fastfetch, eza.
 - Fonts: Material Symbols Rounded (the icons), and Google Sans Flex and JetBrainsMono Nerd Font if you like the same look.
 
 Made and tested on Arch-based Linux with systemd. Other systems should work if they have these programs,

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # When the screen is stuck: press Ctrl+Alt+F3, log in, and run one of these.
-#   ~/momiji/rescue.sh          unlock the screen (you just proved who you are by logging in)
-#   ~/momiji/rescue.sh restart  start the shell again (a locked screen stays locked)
-#   ~/momiji/rescue.sh stop     stop the shell; ./try.sh then brings your own desktop back
+#   ~/.local/share/momiji/rescue.sh          unlock the screen (you just proved who you are by logging in)
+#   ~/.local/share/momiji/rescue.sh restart  start the shell again (a locked screen stays locked)
+#   ~/.local/share/momiji/rescue.sh stop     stop the shell; ./try.sh then brings your own desktop back
 # Then go back with Ctrl+Alt+F1 (or F2: the one your desktop is on).
 repo="$(dirname "$(realpath "$0")")"
 export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"

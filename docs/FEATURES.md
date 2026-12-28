@@ -84,7 +84,7 @@ Every way of changing them moves by one **step** (5% by default; Settings > Syst
 | Mute | `SUPER+SHIFT+M`, the mute key, or click the speaker | |
 | Scroll | on the speaker in Status, or the Volume widget | on the battery in Status, or the Brightness widget |
 | Sliders | control center, Settings > System | control center, Settings > System |
-| Terminal | `qs -p ~/momiji/shell ipc call volume set 40` | `... ipc call brightness set 70` |
+| Terminal | `qs -p ~/.local/share/momiji/shell ipc call volume set 40` | `... ipc call brightness set 70` |
 
 When either changes, the middle island shows the **level strip**. Point at it and it stays:
 scroll on it, click or drag along it to set the level, click the icon to mute. Settings > System
@@ -173,7 +173,7 @@ power-profiles-daemon: check with `powerprofilesctl`. From a script: `ipc call p
 Without performance, auto uses balanced where it would use performance.
 
 ## Game mode
-The control center, or `qs -p ~/momiji/shell ipc call toggle gameMode`. While it's on:
+The control center, or `qs -p ~/.local/share/momiji/shell ipc call toggle gameMode`. While it's on:
 - **Hyprland**: no animations, blur, shadows, rounding or gaps, and full-screen games go
   straight to the screen (direct scanout).
 - **The shell**: no animations, no system polling (the SysMon numbers stop), do not disturb (only
@@ -274,10 +274,27 @@ The colours also go to:
 - **Window borders**: Hyprland's active and inactive border, at once and after every reload
   (Settings > Look, "Window borders take the theme's colour"). Hyprland draws them only if the
   border size is above 0: `border` in `hypr/settings.lua`.
-- **New foot terminals**, through `~/.local/state/momiji/foot-colors.ini`. This needs our
-  `foot.ini` (`./install.sh`); under `./try.sh`, foot still uses your old config.
+- **New foot terminals**: see [Terminal](#terminal).
 
 GTK and Qt apps keep their own theme.
+
+## Terminal
+foot takes all its 16 colours from the theme, as soft tones that sit well together. Settings > Look, "Terminal
+colours, soft to vivid" changes how strong they are. Terminals you open afterwards have the new colours.
+(The shell writes them to `~/.local/state/momiji/foot-colors.ini`; under `./try.sh`, foot still uses your old config.)
+
+`./install.sh --extras` adds the rest, for fish:
+
+| What | |
+|---|---|
+| Welcome | A maple leaf, the system, memory, disk, battery, and the first open task of your to-do list. Small windows stay quiet |
+| Prompt | The folder, the git branch, and only what needs attention: `+2` staged, `•2` changed, `?1` new, `↑1` to push. On the right: the number of a failed command, and how long a slow one took |
+| `ls` `ll` `la` `lt` | Names; with details; with hidden files; as a tree (needs eza) |
+| `gs` `gd` `ga` `gc` `gl` `gp` `gpl` `gsw` `gb` | Short git. Press space and the full command appears |
+| `z name` | Jump to a folder you use often (needs zoxide) |
+| `update` / `reshell` | Update the computer / start Momiji again |
+
+Your own aliases go in `~/.config/fish/local.fish`.
 
 ## Night light
 A warmer screen for the evening: the moon in the control center or on the bar, or Settings >
@@ -308,7 +325,7 @@ too, on the lock screen and on every tty (Arch: 3 wrong in a row, 10 minutes; `d
 `unlock_time` in `/etc/security/faillock.conf`). The lock screen warns before the last try and
 says how long is left. Waiting is enough; trying again doesn't help.
 
-**Stuck?** `Ctrl+Alt+F3`, log in, and run `~/momiji/rescue.sh`: it unlocks the screen
+**Stuck?** `Ctrl+Alt+F3`, log in, and run `~/.local/share/momiji/rescue.sh`: it unlocks the screen
 (`rescue.sh restart` starts the shell again, `rescue.sh stop` stops it, which also ends
 `./try.sh`). Then `Ctrl+Alt+F1` goes back. `loginctl unlock-session <id>` works as well.
 
@@ -361,7 +378,7 @@ bar moves or hides.
 
 ## Terminal commands
 The shell answers commands, for scripts or your own keys:
-`qs -p ~/momiji/shell ipc call <target> <command> [value]`. `qs -p ~/momiji/shell ipc show` lists them.
+`qs -p ~/.local/share/momiji/shell ipc call <target> <command> [value]`. `qs -p ~/.local/share/momiji/shell ipc show` lists them.
 
 | Target | Commands |
 |---|---|

@@ -102,7 +102,7 @@ Following one key through the files shows how everything connects. `SUPER+Space`
    `shell/panels/AppLauncher.qml` inside.
 
 A click works the same from step 3: a widget calls `Panels.toggle("launcher")`.
-A terminal command too: `qs -p ~/momiji/shell ipc call panel toggle launcher`.
+A terminal command too: `qs -p ~/.local/share/momiji/shell ipc call panel toggle launcher`.
 
 ## How the parts depend on each other
 ```
@@ -142,14 +142,16 @@ the computer   -> services/          --+                --> cards/    (hover car
 | `shell/themes/*.json` | One colour scheme per file |
 | `shell/data/emoji.tsv` | The emoji the launcher searches |
 | `foot/foot.ini` | The terminal |
-| `fish/config.fish`, `fish/functions/` | The fish shell: abbreviations, the greeting |
-| `fastfetch/config.jsonc` | The system summary shown in a new terminal |
+| `fish/config.fish`, `fish/functions/` | The fish shell: `ls`, short git, `update`, `reshell`, when the welcome shows |
+| `fastfetch/config.jsonc` | The welcome in a new terminal: the leaf, the computer, your next to-do |
+| `starship.toml` | The prompt |
+| `shell/config/Theme.qml`, `footText` | The terminal's 16 colours |
 | `~/.config/momiji/hypr.lua`, `keys.lua`, `extra.lua` | Not in the repo: your own Hyprland values, keys and the rest |
 | `examples/` | What those three start as (`install.sh` copies them) |
 | `shell/assets/momiji.jpg` | The wallpaper until you pick one |
 | `try.sh` | Try the shell inside your current session, in place of the one you have |
 | `rescue.sh` | Unlock a stuck screen, or restart or stop the shell, from another tty |
-| `install.sh` | Use it for good: links `hypr` and `foot` into `~/.config` (`--extras`, `--check`, `--deps`, `--undo`) |
+| `install.sh` | Use it for good: copies Momiji to `~/.local/share/momiji` and links `hypr` and `foot` from there into `~/.config` (`--link`, `--extras`, `--check`, `--deps`, `--undo`) |
 | `~/.local/state/momiji/` | Not in the repo: your notes (`notes.md`), to-do list (`todo.json`) and the terminal colours |
 
 ## Every shell file
@@ -270,7 +272,7 @@ The first comment in each file says what it is; this list is those comments.
 | `Gaps.qml` | Window gaps: runs hypr/gaps.lua with where the bar is, whether it is hidden, and game mode. |
 | `Hover.qml` | The hover card: which bar widget the mouse is on, and what card it shows. Widgets ask for one with components/HoverTip.qml; panels/HoverCard.qml draws it. |
 | `Idle.qml` | Lock and turn the screen off after a while without input (Settings > System). Keep awake, and apps playing video, hold both off. |
-| `Ipc.qml` | Commands for the terminal, scripts and keybinds: `qs -p ~/momiji/shell ipc call <target> <function>`; `... ipc show` lists them |
+| `Ipc.qml` | Commands for the terminal, scripts and keybinds: `qs -p ~/.local/share/momiji/shell ipc call <target> <function>`; `... ipc show` lists them |
 | `LockState.qml` | Whether the screen is locked (kept across shell restarts), and whether the lock screen is really up. Set locked = true to lock; panels/Lock.qml does the rest. |
 | `Logind.qml` | Locks before the computer sleeps (holds a delay sleep inhibitor, lets go once the lock is up), on `loginctl lock-session`, and again after a crash while locked (logind's LockedHint). |
 | `Net.qml` | Wi-Fi, wired and Bluetooth state, plus the lists the menus show |
