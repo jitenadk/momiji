@@ -55,7 +55,8 @@ Scope {
         // A hard reload starts everything fresh. While locked, a soft one, which hands the
         // lock screen over to the new shell (a hard one would drop the lock and leave Hyprland's
         // "lock screen died" screen).
-        function restart(): void { Quickshell.reload(!LockState.locked); }
+        // Game mode goes off first, so Hyprland gets its looks back.
+        function restart(): void { Toggles.gameMode = false; Quickshell.reload(!LockState.locked); }
     }
     IpcHandler {
         target: "bluetooth"

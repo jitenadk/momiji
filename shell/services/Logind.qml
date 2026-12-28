@@ -71,6 +71,7 @@ Singleton {
         target: LockState
         function onSecureChanged() { if (LockState.secure && root.sleeping) settle.restart(); }
         function onLockedChanged() {
+            if (LockState.locked) Panels.close();       // nothing left open to come back to
             if (root.session) Quickshell.execDetached(["gdbus", "call", "--system", "--dest", "org.freedesktop.login1",
                 "--object-path", root.session, "--method", "org.freedesktop.login1.Session.SetLockedHint", LockState.locked ? "true" : "false"]);
         }
@@ -78,6 +79,7 @@ Singleton {
     Timer { id: settle; interval: 250; onTriggered: root.release() }   // a frame or two for the lock screen to show
     function wokeUp() {
         sleeping = false;
+        settle.stop();
         grab();
         // Screen back on, in case it was turned off for idling before the sleep
         Hyprland.dispatch(Hyprland.usingLua ? `hl.dsp.dpms({ action = "on" })` : "dpms on");

@@ -13,7 +13,10 @@ Singleton {
         if (current === name && query === text) return close();
         open(name, text);
     }
+    // A name that isn't a panel would take the keyboard with nothing on screen, so it is ignored.
+    readonly property var names: ["launcher", "dashboard", "control", "settings", "keys", "wallpapers", "session", "sidebar"]
     function open(name: string, text = "") {
+        if (!names.includes(name)) return console.warn("No panel called", name, "- there are:", names.join(", "));
         screen = Hyprland.focusedMonitor?.name ?? Quickshell.screens[0].name;
         query = text;
         current = name;

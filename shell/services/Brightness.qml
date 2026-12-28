@@ -18,7 +18,10 @@ Singleton {
         Quickshell.execDetached(["brightnessctl", "-q", "s", Math.round(value * 100) + "%"]);
         changed();
     }
+    // Something else may have changed it (the laptop's own keys): read it again when a panel shows it
+    function refresh() { reader.running = true; }
     Process {
+        id: reader
         running: true
         command: ["brightnessctl", "-m", "-c", "backlight"]
         stdout: StdioCollector {

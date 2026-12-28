@@ -6,7 +6,11 @@ import qs.config
 // The focus timer: counts down, then sends a notification. Kept while the shell runs.
 Singleton {
     id: root
-    property int length: Config.timer.minutes * 60   // seconds, of the current run
+    property int length: 1500                        // seconds, of the current run
+    // Settings > System sets the usual length; a preset or +5 changes only the current run
+    readonly property int usual: Math.max(1, Config.timer.minutes) * 60
+    onUsualChanged: if (!active) length = usual
+    Component.onCompleted: length = usual
     property real endsAt: 0                          // ms since epoch, while running
     property int pausedLeft: -1                      // seconds left while paused, -1 = not paused
     property int left: length                        // seconds left
@@ -39,9 +43,13 @@ Singleton {
     function tick() {
         if (running) left = Math.max(0, Math.round((endsAt - Date.now()) / 1000));
         else if (paused) left = pausedLeft;
-        if (running && left === 0) {
-            endsAt = 0;
-            Quickshell.execDetached(["notify-send", "-a", "Focus timer", "-i", "alarm", "Time's up", Math.round(length / 60) + " minutes are over."]);
+        if (running && left === 0) finish();
+    }
+    function finish() {
+        if (active) {
+            const m = Math.round((length - left) / 60);      // less than the whole time when finished early
+            endsAt = 0; pausedLeft = -1;
+            Quickshell.execDetached(["notify-send", "-a", "Focus timer", "-i", "alarm", left > 0 ? "Finished early" : "Time's up", m + (m === 1 ? " minute" : " minutes") + " of focus."]);
             left = length;
         }
     }

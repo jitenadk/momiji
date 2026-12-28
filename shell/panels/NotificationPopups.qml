@@ -1,4 +1,6 @@
 import QtQuick
+import Quickshell
+import Quickshell.Services.Notifications
 import qs.components
 import qs.config
 import qs.services
@@ -13,7 +15,8 @@ Column {
     visible: !hidden
     move: Transition { NumberAnimation { properties: "y"; duration: Theme.dur(300); easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.smooth } }
     Repeater {
-        model: Notifs.popups
+        // ScriptModel keeps the ones already there when a new one comes, so they don't start over
+        model: ScriptModel { values: Notifs.popups }
         Item {
             id: pop
             required property var modelData
@@ -33,25 +36,29 @@ Column {
                     notif: pop.modelData
                     width: parent.width
                     color: "transparent"
+                    showApp: true
                 }
                 // Time left
                 Rectangle {
+                    visible: !pop.stays
                     x: Theme.radius; anchors.bottom: parent.bottom; anchors.bottomMargin: 1
                     width: (parent.width - 2 * Theme.radius) * life.left
                     height: 2; radius: 1
                     color: Qt.alpha(Theme.accent, 0.7)
                 }
-                HoverHandler { id: hover; onHoveredChanged: if (!hovered) countdown.restart() }
+                HoverHandler { id: hover; onHoveredChanged: if (!hovered && !pop.stays) countdown.restart() }
             }
             // The timer decides when it goes (hovering holds it, leaving starts over); the line only shows it
-            Timer { interval: Config.notifications.timeout; running: !hover.hovered; onTriggered: Notifs.hide(pop.modelData) }
+            // Urgent ones (battery almost empty) stay until you dismiss them.
+            readonly property bool stays: modelData?.urgency === NotificationUrgency.Critical
+            Timer { interval: Config.notifications.timeout; running: !hover.hovered && !pop.stays; onTriggered: Notifs.hide(pop.modelData) }
             QtObject { id: life; property real left: 1 }
             NumberAnimation {
                 id: countdown
                 target: life; property: "left"; from: 1; to: 0
                 duration: Config.notifications.timeout
-                running: true
-                paused: hover.hovered
+                running: !pop.stays
+                paused: running && hover.hovered
             }
         }
     }

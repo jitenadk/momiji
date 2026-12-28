@@ -28,6 +28,7 @@ Singleton {
     }
     // Busiest programs, only while something shows them
     property int topUsers: 0
+    onTopUsersChanged: if (topUsers > 0) ps.running = true      // at once, not at the next round
     property var top: []        // [{ name, cpu, mem }]
     property string kernel: ""
     property string host: ""
@@ -89,7 +90,7 @@ Singleton {
         id: ps
         command: ["ps", "-eo", "comm=,pcpu=,pmem=", "--sort=-pcpu"]
         stdout: StdioCollector {
-            onStreamFinished: root.top = text.trim().split("\n").slice(0, 6).map(l => {
+            onStreamFinished: root.top = text.trim().split("\n").filter(l => !/^\s*ps\s/.test(l)).slice(0, 8).map(l => {
                 const p = l.trim().split(/\s+/);
                 return { name: p.slice(0, -2).join(" "), cpu: Number(p[p.length - 2]), mem: Number(p[p.length - 1]) };
             })

@@ -23,7 +23,7 @@ Column {
                 required property var modelData
                 required property int index
                 spacing: 2
-                Label { anchors.horizontalCenter: parent.horizontalCenter; text: index === 0 ? "Today" : Qt.formatDate(new Date(modelData.date), "ddd"); color: Theme.subtext; font.pixelSize: Theme.fs - 2 }
+                Label { anchors.horizontalCenter: parent.horizontalCenter; text: index === 0 ? "Today" : Weather.dayName(modelData.date); color: Theme.subtext; font.pixelSize: Theme.fs - 2 }
                 Icon { anchors.horizontalCenter: parent.horizontalCenter; text: Weather.iconFor(modelData.code, true); size: 24 }
                 Label { anchors.horizontalCenter: parent.horizontalCenter; text: Math.round(modelData.high) + "° " + Math.round(modelData.low) + "°"; font.pixelSize: Theme.fs - 2 }
             }

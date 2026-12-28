@@ -18,26 +18,29 @@ Singleton {
     readonly property string description: describe(code)
 
     readonly property string city: Config.weather.city.trim()
-    onCityChanged: refresh()
+    onCityChanged: { ready = false; refresh(); }
     readonly property string units: Config.weather.units
-    onUnitsChanged: refresh()
+    onUnitsChanged: { ready = false; refresh(); }
     Timer { interval: 30 * 60 * 1000; running: root.city !== ""; repeat: true; onTriggered: root.refresh() }
     Component.onCompleted: refresh()
+    // No network yet (just started, or just woke up): try again soon. What was there stays shown.
+    Timer { id: retry; interval: 60 * 1000; onTriggered: root.refresh() }
+    property int asked: 0       // the newest request; answers to older ones are dropped
 
     function get(url, done) {
-        const xhr = new XMLHttpRequest();
+        const xhr = new XMLHttpRequest(), mine = asked;
         xhr.onreadystatechange = () => {
-            if (xhr.readyState !== XMLHttpRequest.DONE) return;
-            if (xhr.status !== 200) return root.error = "Couldn't reach the weather service";
+            if (xhr.readyState !== XMLHttpRequest.DONE || mine !== root.asked) return;
+            if (xhr.status !== 200) { retry.restart(); return root.error = "Couldn't reach the weather service"; }
             try { done(JSON.parse(xhr.responseText)); } catch (e) { root.error = "Unexpected weather data"; }
         };
         xhr.open("GET", url);
         xhr.send();
     }
     function refresh() {
-        ready = false;
+        asked++;
         error = "";
-        if (!city) return;
+        if (!city) { ready = false; return; }
         get("https://geocoding-api.open-meteo.com/v1/search?count=1&name=" + encodeURIComponent(city), geo => {
             const p = geo.results?.[0];
             if (!p) return root.error = "No place called " + city;
@@ -54,6 +57,8 @@ Singleton {
             });
         });
     }
+    // "Tue" for a date like 2026-12-29 (at noon, so the time zone can't move it to the day before)
+    function dayName(date: string): string { return Qt.formatDate(new Date(date + "T12:00:00"), "ddd"); }
     // Weather codes: https://open-meteo.com/en/docs (WMO)
     function iconFor(c: int, isDay: bool): string {
         if (c === 0) return isDay ? "clear_day" : "clear_night";

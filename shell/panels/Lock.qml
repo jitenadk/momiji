@@ -54,10 +54,12 @@ Scope {
         }
     }
 
+    // Bound, not set on change, so it is also right after a restart while locked
+    Binding { target: LockState; property: "secure"; value: sessionLock.secure }
+
     WlSessionLock {
         id: sessionLock
         locked: LockState.locked
-        onSecureStateChanged: LockState.secure = secure
         WlSessionLockSurface {
             color: "black"
             LockSurface { anchors.fill: parent; lock: root }

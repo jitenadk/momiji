@@ -15,7 +15,7 @@ Singleton {
     // Game mode: everything for the game. Off puts it all back.
     //  - Hyprland: no animations, blur, shadows, rounding or gaps; full-screen games skip the
     //    compositor (direct scanout). Off reloads Hyprland's config.
-    //  - The shell: no animations, no system polling, do not disturb (gameMode.quiet), keep awake.
+    //  - The shell: no animations, no system polling, do not disturb (gameMode.quiet, see Notifs.quiet), keep awake.
     //  - Power: the performance profile (gameMode.performance, with power.auto on).
     //  - Programs in gameMode.pause are stopped, and carry on after.
     //  - gamemode (Feral), when installed, is asked for: it sets the CPU, GPU and I/O for games.
@@ -26,8 +26,7 @@ Singleton {
         Config.gaming = gameMode;
         const names = [...Config.gameMode.pause];
         if (gameMode) {
-            before = { quiet: Config.notifications.doNotDisturb, awake: keepAwake };
-            if (Config.gameMode.quiet) Config.notifications.doNotDisturb = true;
+            before = { awake: keepAwake };
             keepAwake = true;
             Quickshell.execDetached(["hyprctl", "eval", "hl.config({ animations = { enabled = false }, "
                 + "decoration = { blur = { enabled = false }, shadow = { enabled = false }, rounding = 0, dim_inactive = false }, "
@@ -36,11 +35,17 @@ Singleton {
         } else {
             autoOn = false;
             offAt = Date.now();
-            if (before) { Config.notifications.doNotDisturb = before.quiet; keepAwake = before.awake; }
+            if (before) keepAwake = before.awake;
             before = null;
             Quickshell.execDetached(["hyprctl", "reload"]);
             if (names.length) Quickshell.execDetached(["pkill", "-CONT", "-u", Quickshell.env("USER"), "-x", names.join("|")]);
         }
+    }
+
+    // If the shell stopped while game mode was on, the paused programs are still stopped: let them go
+    Component.onCompleted: {
+        const names = [...Config.gameMode.pause];
+        if (names.length) Quickshell.execDetached(["pkill", "-CONT", "-u", Quickshell.env("USER"), "-x", names.join("|")]);
     }
 
     // ---- gamemode
