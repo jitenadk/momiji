@@ -35,7 +35,7 @@ stop_others() {
 restore() {
     trap - EXIT
     # Stopped while the screen was locked: hyprlock takes the lock over, so you can still get in
-    if [ "$(hyprctl locked)" = true ]; then setsid -f hyprlock >/dev/null 2>&1; fi
+    if [ "$(hyprctl locked)" = true ]; then setsid -f "$repo/hypr/scripts/spare-lock.sh" >/dev/null 2>&1; fi
     hyprctl reload >/dev/null          # your own keys again
     local a
     for a in "${again[@]}"; do

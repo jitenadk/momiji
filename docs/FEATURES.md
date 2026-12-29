@@ -297,9 +297,10 @@ colours, soft to vivid" changes how strong they are. Terminals you open afterwar
 | `gs` `gd` `ga` `gc` `gl` `gp` `gpl` `gsw` `gb` | Short git. Press space and the full command appears |
 | `update` / `reshell` | Update the computer / start Momiji again |
 
-Your own aliases go in `~/.config/fish/local.fish`. To use your own prompt, replace
-`~/.config/starship.toml` with yours: `momiji --update` leaves it alone. For your own welcome, write a `fish_greeting`
-function in `local.fish`. No animation: `set -Ux MOMIJI_STILL 1`, or animation speed 0 in Settings > Look.
+Your own aliases go in `~/.config/fish/config.fish`, and the font, padding and colours in `~/.config/foot/foot.ini`:
+both load Momiji's first, so your lines win. For your own prompt, make `~/.config/starship.toml` (start with
+`cp ~/.local/share/momiji/starship.toml ~/.config/`). For your own welcome, write a `fish_greeting` function.
+No animation: `set -Ux MOMIJI_STILL 1`, or animation speed 0 in Settings > Look.
 
 **The 16 colours.** Blue and cyan are the theme's accent and second colour, red is its error colour; green, yellow and purple
 are the same in every dark theme: `#a6cda2`, `#d1c09f`, `#cda2cb`. All of them share one lightness (72%, the bright ones 80%) and one

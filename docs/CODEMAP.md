@@ -133,6 +133,7 @@ the computer   -> services/          --+                --> cards/    (hover car
 | `hyprlock.conf`, `hypridle.conf` | The spare lock screen, and when to lock and sleep | |
 | `scripts/screenshot.sh`, `scripts/record.sh` | Screenshots and recording | `case "$1"` |
 | `scripts/lock.sh` | Locks with the shell, or with hyprlock if it isn't running | |
+| `scripts/spare-lock.sh` | hyprlock with your `hyprlock.conf`, or Momiji's | |
 
 ## Other files
 | Path | What it is |
@@ -142,12 +143,13 @@ the computer   -> services/          --+                --> cards/    (hover car
 | `shell/themes/*.json` | One colour scheme per file |
 | `shell/data/emoji.tsv` | The emoji the launcher searches |
 | `foot/foot.ini` | The terminal |
-| `fish/config.fish`, `fish/functions/` | The fish shell: `ls`, short git, `update`, `reshell`, when the welcome shows |
+| `fish/config.fish` | The fish shell: `ls`, short git, `update`, `reshell`, when the welcome shows |
 | `terminal/hello` | The welcome in a new terminal: plays the leaf, and works out and fades in the facts |
 | `terminal/leaf.frames` | The falling leaf, drawn beforehand by `docs/make-leaf.py`: change its shape, colours or path there |
 | `starship.toml` | The prompt |
 | `shell/config/Theme.qml`, `footText` | The terminal's 16 colours |
-| `~/.config/momiji/hypr.lua`, `keys.lua`, `extra.lua` | Not in the repo: your own Hyprland values, keys and the rest |
+| `examples/` | The files the installer makes for you once: `hyprland.lua` (loads Momiji, or a plain desktop if that fails), `foot.ini`, `config.fish`, `hypr.lua`, `keys.lua` |
+| `~/.config/hypr/hyprland.lua`, `~/.config/momiji/hypr.lua`, `keys.lua` | Not in the repo: your own Hyprland config, values and keys |
 | `examples/` | What those three start as (`install.sh` copies them) |
 | `shell/assets/momiji.jpg` | The wallpaper until you pick one |
 | `try.sh` | Try the shell inside your current session, in place of the one you have |
@@ -156,7 +158,7 @@ the computer   -> services/          --+                --> cards/    (hover car
 | `packages` | Every package Momiji uses and what for. Add or remove a line, and `momiji --update` does it on everyone's computer |
 | `VERSION`, `CHANGELOG.md` | This version, and what changed in each |
 | `rescue.sh` | Unlock a stuck screen, or restart or stop the shell, from another tty |
-| `install.sh` | Use it for good: copies Momiji to `~/.local/share/momiji` and links `hypr` and `foot` from there into `~/.config` (`--link`, `--extras`, `--check`, `--deps`, `--undo`) |
+| `install.sh` | Use it for good: copies Momiji to `~/.local/share/momiji` and makes your own config files in `~/.config`, which load it (`--link`, `--extras`, `--check`, `--deps`, `--undo`) |
 | `~/.local/state/momiji/` | Not in the repo: your notes (`notes.md`), to-do list (`todo.json`) and the terminal colours |
 
 ## Every shell file

@@ -1,4 +1,4 @@
--- Runs once when you log in. Your own: hl.on("hyprland.start", ...) in ~/.config/momiji/extra.lua
+-- Runs once when you log in. Your own: hl.on("hyprland.start", ...) in ~/.config/hypr/hyprland.lua
 local s = require("settings")
 
 -- Only if the program is installed
@@ -13,7 +13,8 @@ local commands = {
         .. [[/usr/lib/polkit-kde-authentication-agent-1 /usr/libexec/kf6/polkit-kde-authentication-agent-1; do [ -x "$a" ] && exec "$a"; done]],
     "wl-paste --type text --watch cliphist store",               -- clipboard history
     "wl-paste --type image --watch cliphist store",
-    try("hypridle"),                                             -- lock and screen off
+    -- Lock and screen off: your ~/.config/hypr/hypridle.conf if you made one, else Momiji's
+    try("hypridle", '-c "$(ls "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/hypridle.conf" 2>/dev/null || echo ' .. s.scripts .. '/../hypridle.conf)"'),
     try("mpris-proxy"),                                          -- Bluetooth headset buttons
 }
 if s.empty_trash > 0 then commands[#commands + 1] = try("trash-empty", "-f " .. s.empty_trash) end

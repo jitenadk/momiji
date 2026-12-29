@@ -1,9 +1,25 @@
-# The fish shell. Your own additions go in ~/.config/fish/local.fish: it loads last, and updates
-# never touch it.
-status is-interactive; or exit
+# Momiji's fish config. Your ~/.config/fish/config.fish loads it, and what you write there wins.
+status is-interactive; or return
+set -g momiji_home (path dirname (path dirname (path resolve (status filename))))
+set -l config ~/.config; set -q XDG_CONFIG_HOME; and set config $XDG_CONFIG_HOME
+
+# What a new terminal says: the falling leaf. Your own: a fish_greeting function in your config.fish or functions folder
+if not test -e $config/fish/functions/fish_greeting.fish
+    function fish_greeting
+        test -x $momiji_home/terminal/hello; and $momiji_home/terminal/hello
+    end
+end
 
 # Tools that hook into fish, if you have them: the prompt, a cd that learns, per-folder settings
-type -q starship; and starship init fish | source
+if type -q starship
+    # Your ~/.config/starship.toml if you made one, else Momiji's
+    if test -e $config/starship.toml
+        string match -q '*/momiji/starship.toml' -- "$STARSHIP_CONFIG"; and set -e STARSHIP_CONFIG
+    else if not set -q STARSHIP_CONFIG
+        set -gx STARSHIP_CONFIG $momiji_home/starship.toml
+    end
+    starship init fish | source
+end
 if type -q zoxide               # cd also jumps: cd mus goes to ~/Music once you've been there. cdi picks from a list
     zoxide init fish --cmd cd | source
     alias z cd
@@ -83,6 +99,7 @@ for manager in 'yay -Syu' 'paru -Syu' 'sudo pacman -Syu' 'sudo dnf upgrade' 'sud
 end
 
 # reshell: start Momiji again
-alias reshell 'qs -p ~/.local/share/momiji/shell ipc call shell restart'
+alias reshell "qs -p $momiji_home/shell ipc call shell restart"
 
-test -f ~/.config/fish/local.fish; and source ~/.config/fish/local.fish
+# Where older versions kept your additions. Still read
+test -f $config/fish/local.fish; and source $config/fish/local.fish

@@ -40,7 +40,7 @@ return {
 }
 ```
 Save it and run `hyprctl reload`. Without a choice of yours, the apps are the first ones installed from a list.
-Your own keys go in `keys.lua` beside it, and screens, window rules and programs at login in `extra.lua`.
+Your own keys go in `keys.lua` beside it, and screens, window rules and programs at login in `~/.config/hypr/hyprland.lua`.
 A mistake in one of them shows a notification with the line, and the defaults are used.
 
 # All shell settings

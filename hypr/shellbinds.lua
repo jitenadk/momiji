@@ -68,5 +68,5 @@ section("Lock and power")
 -- Our lock screen, or hyprlock if the shell isn't running.
 -- SUPER+ALT+L brings up hyprlock if the lock screen ever fails.
 bind("SUPER + L", s.scripts .. "/lock.sh", "*Lock", locked)
-bind("SUPER + ALT + L", "pidof hyprlock || hyprlock", "Lock with hyprlock (spare)", locked)
+bind("SUPER + ALT + L", "pidof hyprlock || " .. s.scripts .. "/spare-lock.sh", "Lock with hyprlock (spare)", locked)
 bind("SUPER + SHIFT + L", "systemctl suspend", "Sleep", locked)  -- the shell locks first (services/Logind.qml)

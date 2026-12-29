@@ -1,4 +1,4 @@
--- Hyprland starts here. Each file below has one job; see docs/GUIDE.md.
+-- Momiji's Hyprland config. Your ~/.config/hypr/hyprland.lua loads it. Each file below has one job; see docs/GUIDE.md.
 local here = debug.getinfo(1, "S").source:match("^@(.*/)") or (os.getenv("HOME") .. "/.config/hypr/")
 package.path = here .. "?.lua;" .. package.path
 
@@ -9,7 +9,7 @@ require("rules")
 require("keybinds")     -- and your own keys: ~/.config/momiji/keys.lua
 require("autostart")
 
--- Anything else of yours, last so it wins: screens, window rules, programs to start
+-- extra.lua: where older versions kept your screens, window rules and programs. Still read
 local s = require("settings")
 local f = io.open(s.mine .. "extra.lua")
 local problem = s.problem

@@ -62,9 +62,14 @@ What changed in each version: [CHANGELOG.md](CHANGELOG.md).
 | `SUPER + K` | The settings panel. Saved in `~/.config/momiji/settings.json` |
 | `~/.config/momiji/hypr.lua` | Your apps, keyboard layout, gaps, cursor, screen scale |
 | `~/.config/momiji/keys.lua` | Your own keys; they replace Momiji's |
-| `~/.config/momiji/extra.lua` | Anything else for Hyprland: screens, window rules, programs at login |
+| `~/.config/hypr/hyprland.lua` | Anything else for Hyprland: screens, window rules, programs at login |
+| `~/.config/foot/foot.ini` | The terminal: font, padding, colours |
+| `~/.config/fish/config.fish` | Your aliases and shortcuts (with `--extras`) |
+| `~/.config/starship.toml` | Your own prompt. Not there: Momiji's is used |
 
-These are yours and stay on your computer. The installer makes them, with examples inside.
+The installer makes these once, with examples inside, and never changes them again. Each loads Momiji's
+defaults first, then your lines, so yours win and new things in an update still reach you. If Momiji's own
+folder is ever missing or broken, Hyprland starts a plain desktop with a terminal, so you can repair it.
 To change Momiji itself, start with [docs/GUIDE.md](docs/GUIDE.md).
 
 ## Keys to start with

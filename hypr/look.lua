@@ -1,7 +1,7 @@
 local s = require("settings")
 local accent, surface = "rgb(" .. s.accent .. ")", "rgb(" .. s.surface .. ")"
 
--- Any monitor: best mode, placed automatically. One of its own: ~/.config/momiji/extra.lua
+-- Any monitor: best mode, placed automatically. One of its own: ~/.config/hypr/hyprland.lua
 hl.monitor({ output = "", mode = "preferred", position = "auto", scale = s.scale })
 
 hl.config({

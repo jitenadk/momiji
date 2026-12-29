@@ -1,6 +1,9 @@
 # What changed
 
 ## Since 1.2.0
+- Your config files are really yours: `~/.config/hypr/hyprland.lua`, `foot/foot.ini` and `fish/config.fish` are made once, load
+  Momiji's defaults, and are never changed by an update. Before, they were links into Momiji's folder
+- If Momiji's folder is missing or broken, Hyprland starts a plain desktop with a terminal instead of nothing
 - `ls` shows where a link leads, and which drive is mounted on a folder
 - `drives` shows every drive and where it's mounted
 - `cd` jumps to folders you've been to, and the prompt shows stashed changes

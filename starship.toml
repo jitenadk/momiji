@@ -1,6 +1,6 @@
 # The prompt: three arrows where you type, and everything else on the right: the folder's name, git, the time.
 # Colours are the terminal's own 16, so they follow the theme.
-# Your own instead: put yours in ~/.config/starship.toml (updates leave it alone). https://starship.rs/config
+# Your own instead: make ~/.config/starship.toml (a copy of this is a good start). https://starship.rs/config
 "$schema" = "https://starship.rs/config-schema.json"
 add_newline = true
 format = "$username$hostname$character"

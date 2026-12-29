@@ -14,7 +14,7 @@ local function first(names)
     return names[1]
 end
 
--- Where this repo really is (~/.config/hypr is a link into it). Asked once.
+-- Where this repo really is (~/.local/share/momiji can be a link to it). Asked once.
 if not momiji_repo then
     local p = io.popen('readlink -f "' .. here .. '.."')
     momiji_repo = p and p:read("l") or here .. ".."

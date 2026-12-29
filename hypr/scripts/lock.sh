@@ -9,4 +9,4 @@ for _ in 1 2 3 4 5 6 7 8 9 10; do
     sleep 0.2
 done
 if running && [ "$(hyprctl locked)" = true ]; then exit; fi
-pidof hyprlock >/dev/null || exec hyprlock
+pidof hyprlock >/dev/null || exec "$(dirname "$(realpath "$0")")/spare-lock.sh"

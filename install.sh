@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Momiji's installer. It never deletes your files: whatever it replaces is kept as *.before-momiji
-#   ./install.sh            use Momiji. Copies it to ~/.local/share/momiji and links hypr and foot from there
-#                           into ~/.config. You can delete this folder afterwards. Run it again to update
+#   ./install.sh            use Momiji. Copies it to ~/.local/share/momiji, and makes small config files of your
+#                           own in ~/.config that load it. Updates replace the first and never touch the second
 #   ./install.sh --extras   the same, plus the terminal: fish, its prompt, and the falling leaf
 #   ./install.sh --link     for changing Momiji itself: use this folder instead of a copy (keep the folder!)
 #   ./install.sh --check    only say what is missing on this computer
@@ -16,9 +16,12 @@ state="${XDG_STATE_HOME:-$HOME/.local/state}/momiji"
 how="" extras_on=false
 for a in "$@"; do if [ "$a" = --extras ]; then extras_on=true; else how="$a"; fi; done
 if [ -e "$state/extras" ]; then extras_on=true; fi
-core=("hypr $c/hypr" "foot $c/foot")
-extras=("starship.toml $c/starship.toml" "fish/config.fish $c/fish/config.fish"
-        "fish/functions/fish_greeting.fish $c/fish/functions/fish_greeting.fish")
+# Your own config files, each made once from examples/: file, where it goes, and what is kept as *.before-momiji
+core=("hyprland.lua $c/hypr/hyprland.lua $c/hypr" "foot.ini $c/foot/foot.ini $c/foot")
+extras=("config.fish $c/fish/config.fish $c/fish/config.fish")
+# With --extras the first time, these step aside so Momiji's prompt and welcome show. Make them again and yours are used
+aside=("$c/starship.toml" "$c/fish/functions/fish_greeting.fish")
+first=false; [ -e "$state/extras" ] || first=true
 
 # The packages file, for the groups you use. Sets missing (Arch) and aur; says what each is for
 have() { case "$1" in font:*) ! command -v fc-list >/dev/null || [ -n "$(fc-list "${1#font:}" family)" ] ;; *) command -v "$1" >/dev/null ;; esac; }
@@ -73,40 +76,52 @@ install_packages() {
 
 is_momiji() { [ -e "$1/shell/shell.qml" ] && [ -e "$1/rescue.sh" ]; }
 
-# Is the link $1 one of ours? It points to $2 (like hypr) in some Momiji folder, maybe one deleted since
-ours() {
+# Older versions linked these places into Momiji's folder. Is $1 such a link?
+old_link() {
     [ -L "$1" ] || return 1
-    local to; to="$(readlink "$1")"
-    [ "${to%/"$2"}" != "$to" ] || return 1
-    to="${to%/"$2"}"
-    [ "$to" = "$home" ] || is_momiji "$to" || { [ ! -e "$1" ] && [ "$(basename "$to")" = momiji ]; }
+    case "$(readlink "$1")" in "$home"/*) return 0 ;; esac
+    is_momiji "$(readlink "$1" | sed -E 's,/(hypr|foot|starship\.toml|fish/.*)$,,')"
+}
+exists() { [ -e "$1" ] || [ -L "$1" ]; }
+loads_momiji() { [ -f "$1" ] && grep -qF "/momiji" "$1"; }
+
+keep_aside() {      # move $1 to $1.before-momiji
+    if exists "$1.before-momiji"; then
+        echo "Can't keep your $1: $1.before-momiji already exists. Move one of them away, then run this again."; exit 1
+    fi
+    mv "$1" "$1.before-momiji"; echo "kept your $1 as $1.before-momiji"
 }
 
-do_links() {    # do_links link|undo "from to"...
-    local how=$1 pair from to backup; shift
-    for pair in "$@"; do
-        read -r from to <<< "$pair"
-        backup="$to.before-momiji"
-        if [ "$how" = undo ]; then
-            if ours "$to" "$from"; then
-                rm "$to"
-                if [ -e "$backup" ] || [ -L "$backup" ]; then mv "$backup" "$to"; echo "restored $to"; else echo "removed $to"; fi
-            fi
-            continue
-        fi
-        if [ "$(readlink "$to")" = "$home/$from" ]; then echo "already linked: $to"; continue; fi
-        if ours "$to" "$from"; then rm "$to"; fi                 # from an older install
-        # An update never moves your own files away
-        if [ "$how" = refresh ] && { [ -e "$to" ] || [ -L "$to" ]; }; then echo "left your own $to"; continue; fi
-        if [ -L "$to" ] && [ ! -e "$to" ]; then rm "$to"; fi     # a link to nowhere
-        if [ -e "$to" ] || [ -L "$to" ]; then
-            if [ -e "$backup" ] || [ -L "$backup" ]; then echo "skipped $to: $backup already exists"; continue; fi
-            mv "$to" "$backup"; echo "kept your $to as $backup"
+make_yours() {      # make_yours install|refresh "file to whole"...
+    local how=$1 set file to whole; shift
+    for set in "$@"; do
+        read -r file to whole <<< "$set"
+        if old_link "$whole"; then rm "$whole"
+        elif loads_momiji "$to"; then echo "yours, not changed: $to"; continue
+        elif exists "$whole"; then
+            if [ "$how" = refresh ]; then echo "left your own $whole"; continue; fi     # an update never moves your files
+            keep_aside "$whole"
         fi
         mkdir -p "$(dirname "$to")"
-        ln -s "$home/$from" "$to"; echo "linked $to"
+        sed "s,~/.local/share/momiji,$home,g; s,os.getenv(\"HOME\") .. \"/.local/share/momiji\",\"$home\"," "$repo/examples/$file" > "$to"
+        echo "made $to (yours to edit)"
     done
 }
+
+undo_yours() {
+    local set file to whole
+    for set in "$@"; do
+        read -r file to whole <<< "$set"
+        if old_link "$whole"; then rm "$whole"
+        elif loads_momiji "$to"; then
+            # Yours may have changes: never deleted, only moved
+            local n=""; while exists "$whole.from-momiji$n"; do n=$((n + 1)); done
+            mv "$whole" "$whole.from-momiji$n"; echo "kept $whole as $whole.from-momiji$n"
+        fi
+        put_back "$whole"
+    done
+}
+put_back() { if exists "$1.before-momiji" && ! exists "$1"; then mv "$1.before-momiji" "$1"; echo "restored $1"; fi; }
 
 # Put Momiji in $home: a copy, or (--link) a link to this folder. The version before is kept beside it.
 put() {
@@ -126,16 +141,6 @@ put() {
     mv "$home.new" "$home"; echo "installed in $home"
 }
 
-# Links to something a newer version no longer has: remove them, and put back what was there before
-stale() {
-    local l
-    find "$c" -maxdepth 4 -type l -lname "$home/*" 2>/dev/null | while read -r l; do
-        [ -e "$l" ] && continue
-        rm "$l"; echo "removed $l (not part of Momiji any more)"
-        if [ -e "$l.before-momiji" ]; then mv "$l.before-momiji" "$l"; echo "restored $l"; fi
-    done
-}
-
 # Bars and notification programs that start by themselves would run beside Momiji
 others() {
     local u
@@ -147,7 +152,8 @@ others() {
 
 case "$how" in
     --undo)
-        do_links undo "${core[@]}" "${extras[@]}"; rm -f "$state/extras"
+        undo_yours "${core[@]}" "${extras[@]}"; rm -f "$state/extras"
+        for f in "${aside[@]}"; do if old_link "$f"; then rm "$f"; fi; put_back "$f"; done
         if [ "$(readlink "$HOME/.local/bin/momiji")" = "$home/bin/momiji" ]; then rm "$HOME/.local/bin/momiji"; fi
         echo "Done. Log out and in again. Then you can delete $home; your Momiji settings are still in $c/momiji."
         if [ -s "$state/packages" ]; then echo "Packages Momiji installed, if you don't need them: sudo pacman -Rs $(tr '\n' ' ' < "$state/packages")"; fi
@@ -166,18 +172,20 @@ if ! out="$(Hyprland --verify-config --config "$repo/hypr/hyprland.lua" 2>&1)"; 
     echo "Your Hyprland can't read Momiji's config. It needs a version with Lua configs (made with 0.57)."; exit 1
 fi
 put "$how"
-if [ "$how" = --refresh ]; then how=refresh; else how=link; fi
-do_links $how "${core[@]}"
-if $extras_on; then mkdir -p "$state"; : > "$state/extras"; do_links $how "${extras[@]}"; fi
-stale
+if [ "$how" = --refresh ]; then how=refresh; else how=install; fi
+make_yours $how "${core[@]}"
+if $extras_on; then
+    for f in "${aside[@]}"; do if old_link "$f"; then rm "$f"; elif $first && [ $how = install ] && exists "$f"; then keep_aside "$f"; fi; done
+    make_yours $how "${extras[@]}"; mkdir -p "$state"; : > "$state/extras"
+fi
 # The momiji command
 if [ "$(readlink "$HOME/.local/bin/momiji")" != "$home/bin/momiji" ]; then
     if [ -e "$HOME/.local/bin/momiji" ]; then echo "skipped the momiji command: ~/.local/bin/momiji is something else"
     else mkdir -p "$HOME/.local/bin"; ln -sfn "$home/bin/momiji" "$HOME/.local/bin/momiji"; fi
 fi
-# Your own files, outside the repo. Never overwritten.
+# Your Hyprland values and keys. Never overwritten.
 mkdir -p "$c/momiji"
-for f in hypr keys extra; do [ -e "$c/momiji/$f.lua" ] || cp "$repo/examples/$f.lua" "$c/momiji/$f.lua"; done
+for f in hypr keys; do [ -e "$c/momiji/$f.lua" ] || cp "$repo/examples/$f.lua" "$c/momiji/$f.lua"; done
 # foot reads this before the shell has first written it
 mkdir -p "$state"; [ -e "$state/foot-colors.ini" ] || : > "$state/foot-colors.ini"
 others
@@ -189,6 +197,6 @@ if qs -p "$home/shell" ipc call lock isLocked >/dev/null 2>&1; then
     echo "Done. Momiji $(cat "$home/VERSION") is running. If something is wrong: momiji --rollback"; exit
 fi
 echo "Done. Log out, and log in to Hyprland. SUPER + / shows every key, SUPER + K the settings."
-echo "Your own settings, keys and screens: $c/momiji/"
+echo "Yours to edit: $c/hypr/hyprland.lua, $c/foot/foot.ini, and your settings and keys in $c/momiji/"
 echo "Update: momiji --update      Everything else: momiji --help"
 echo "If the screen is ever stuck: Ctrl+Alt+F3, log in, then $home/rescue.sh"
