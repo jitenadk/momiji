@@ -4,7 +4,10 @@ status is-interactive; or exit
 
 # Tools that hook into fish, if you have them: the prompt, a cd that learns, per-folder settings
 type -q starship; and starship init fish | source
-type -q zoxide; and zoxide init fish | source          # z name: jump to a folder you use
+if type -q zoxide               # cd also jumps: cd mus goes to ~/Music once you've been there. cdi picks from a list
+    zoxide init fish --cmd cd | source
+    alias z cd
+end
 type -q direnv; and direnv hook fish | source
 
 # What you type, in the theme's colours: blue is the accent, bright black the quiet grey
@@ -37,18 +40,29 @@ if type -q eza
     set -gx EZA_COLORS (string join : {ur,gr,tr}=32 {uw,gw,tw}=33 {ux,ue,gx,tx}=31 {su,sf}='1;35' xa=90 xx=90 \
         di='1;34' ln=36 or=31 ex='1;32' {sn,sb}=36 {uu,gu}=35 {uR,gR}='1;31' {un,gn}=33 da=34 hd='1;37' \
         bu=33 sc=33 im=35 vi=35 mu=36 lo=36 do=32 co=31 cr='1;32' tm=90 cm=90 ga=32 gm=33 gd=31 gv=36 gi=90 gc='1;31')
-    # Permissions, size, owner, date, name. A link shows only its name, not the path it leads to (ll shows that)
+    # Permissions, size, owner, date, name; then where a link leads (→), or the drive that is mounted there (󰋊)
     function ls --wraps eza --description 'List files'
         if isatty stdout
-            command eza --long --icons=always --color=always --group-directories-first $argv | string replace -r '\e\[90m ?-> ?\e\[0m.*$' ''
+            set -l home (string escape --style=regex -- $HOME)
+            command eza --long --mounts --icons=always --color=always --group-directories-first $argv \
+                | string replace -r '\e\[(31|90)m->\e\[0m ((?:\e\[[0-9;]*m)*)' \e'[$1m→'\e'[0m $2' \
+                | string replace -r "(→\e\[0m (?:\e\[[0-9;]*m)*)$home(?=/|\e|\$)" '$1~' \
+                | string replace -r '\e\[0m \[(\S*[/:]\S*) \((\S+)\)\]$' \e'[0m '\e'[90m󰋊 $1 $2'\e'[0m' \
+                | string replace -r '\e\[0m \[(\S+) \((\S+)\)\]$' \e'[0m'       # /proc and such aren't drives
             return $pipestatus[1]
         end
-        command eza --group-directories-first $argv     # into a pipe or file: only the names
+        command ls $argv     # into a pipe or file: the plain one, only names
     end
     alias la 'ls --all'                                                                         # hidden ones too
-    alias ll 'eza --long --all --header --git --icons=auto --group-directories-first'           # everything there is to know
+    alias ll 'ls --all --header --git'                                                          # and git, with a header
+    alias lla ll
     alias l 'eza --icons=auto --group-directories-first'                                        # only names, side by side
     alias lt 'eza --tree --level=2 --icons=auto --group-directories-first'                      # as a tree
+end
+
+# drives: every drive, how full it is, and where it's mounted (nothing there: not mounted)
+function drives --description 'Drives and where they are mounted'
+    lsblk -e 7 -o NAME,LABEL,SIZE,FSUSE%,FSTYPE,MOUNTPOINTS $argv | string match -rv '^zram'
 end
 
 # Short git: type it, press space, and it becomes the full command

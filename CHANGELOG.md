@@ -1,5 +1,11 @@
 # What changed
 
+## Since 1.2.0
+- `ls` shows where a link leads, and which drive is mounted on a folder
+- `drives` shows every drive and where it's mounted
+- `cd` jumps to folders you've been to, and the prompt shows stashed changes
+
+
 ## 1.2.0 (28 December 2026)
 - `ls` lists permissions, size, owner, date and name, with a colour for each permission letter. `l` is the short list
 - New prompt: three coloured arrows, and the folder's name, git and time on the right. No more blocks of background

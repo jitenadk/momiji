@@ -33,8 +33,8 @@ truncation_length = 24
 [git_state]     # in the middle of a rebase or merge
 format = " [$state $progress_current/$progress_total](bold yellow)"
 
-[git_status]    # + staged, ● changed, ? new, ✕ in conflict, ↑↓ ahead and behind
-format = "$conflicted$staged$modified$renamed$deleted$untracked$ahead_behind"
+[git_status]    # + staged, ● changed, ? new, ≡ stashed, ✕ in conflict, ↑↓ ahead and behind
+format = "$conflicted$staged$modified$renamed$deleted$untracked$stashed$ahead_behind"
 conflicted = " [✕$count](bold red)"
 staged = " [+$count](green)"
 modified = " [●$count](yellow)"
@@ -44,7 +44,7 @@ untracked = " [?$count](cyan)"
 ahead = " [↑$count](green)"
 behind = " [↓$count](red)"
 diverged = " [↑$ahead_count](green) [↓$behind_count](red)"
-stashed = ""
+stashed = " [≡$count](bright-black)"
 
 [python]        # only inside a virtual environment
 format = "(  [󰌠 $virtualenv](yellow))"
