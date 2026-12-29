@@ -1,6 +1,6 @@
 # What changed
 
-## Since 1.2.0
+## 1.3.0 (29 December 2026)
 - Your config files are really yours: `~/.config/hypr/hyprland.lua`, `foot/foot.ini` and `fish/config.fish` are made once, load
   Momiji's defaults, and are never changed by an update. Before, they were links into Momiji's folder
 - If Momiji's folder is missing or broken, Hyprland starts a plain desktop with a terminal instead of nothing
